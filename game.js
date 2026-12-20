@@ -30,6 +30,13 @@ function reset() {
 }
 
 
+
+function botMove() {
+    // move
+}
+
+// tilesize / 8
+
 function oddNumberCheck(num) {
     numberEven = Number.isInteger(num / 2);
     if (numberEven) {
@@ -47,11 +54,6 @@ function evenNumberCheck(num) {
         return false;
     }
 }
-
-function botMove() {
-    // move
-}
-
 function drawPawn(x, y, color) {
     ctx.fillStyle = "black";
     ctx.fillRect(x + tileSize / 2 - 6, y + 12, 12, 4);
@@ -82,9 +84,6 @@ function drawPawn(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 6, y + 36, 12, 8);
     ctx.fillRect(x + tileSize / 2 - 10, y + 44, 20, 4);
 }
-
-// 1 pixel = 4
-
 function drawRook(x, y, color) {
     ctx.fillStyle = "black";
     ctx.fillRect(x + tileSize / 2 - 12, y + 48, 24, 4);
@@ -114,7 +113,6 @@ function drawRook(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 8, y + 32, 16, 8);
     ctx.fillRect(x + tileSize / 2 - 10, y + 44, 20, 4);
 }
-
 function drawKnight(x, y, color) {
     ctx.fillStyle = "black";
     ctx.fillRect(x + tileSize / 2 - 12, y + 48, 24, 4);
@@ -162,8 +160,6 @@ function drawKnight(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 4, y + 16, 4, 4); 
     ctx.fillRect(x + tileSize / 2 - 6, y + 18, 2, 2);
 }
-
-
 function drawBishop(x, y, color) {
     ctx.fillStyle = "black";
     ctx.fillRect(x + tileSize / 2 - 12, y + 48, 24, 4);
@@ -219,7 +215,6 @@ function drawBishop(x, y, color) {
     ctx.fillRect(x + tileSize / 2 + 6, y + 20, 2, 2);
     
 }
-
 function drawQueen(x, y, color) {
     ctx.fillStyle = "black";
     ctx.fillRect(x + tileSize / 2 - 10, y + 48, 24, 4);
@@ -320,7 +315,6 @@ function drawQueen(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 3, y + 36, - 6, 4);
 
 }
-
 function drawKing(x, y, color) {
     ctx.fillStyle = "black";    
     ctx.fillRect(x + tileSize / 2 - 12, y + 48, 24, 4);
@@ -445,6 +439,72 @@ function drawKing(x, y, color) {
 
 }
 
+// take pieces missing
+function pawnMove(x, y) {
+    if (y === 0) return;
+    if (board[y - 1][x] === 0) {
+        ctx.beginPath();
+        ctx.arc(x * tileSize + boardX - tileSize / 2, (y - 1) * tileSize - tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    if (y === 1) return;
+    if (board[y - 2][x] === 0) {
+        ctx.beginPath();
+        ctx.arc(x * tileSize + boardX - tileSize / 2, (y - 2) * tileSize - tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    return;
+}
+
+function rookMove(x, y) {
+    x--;
+    y--;
+    // down
+    for (let i = 1; i < board.length; i++) {
+        if (y + i >= 8 || board[y + i][x] !== 0) break;
+        ctx.beginPath();
+        ctx.arc(x * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    // up
+    for (let i = 1; i < board.length; i++) {
+        if (y - i < 0 || board[y - i][x] !== 0) break;
+        ctx.beginPath();
+        ctx.arc(x * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    // right
+    for (let i = 1; i < board[0].length; i++) {
+        if (x + i >= 8 || board[y][x + i] !== 0) break;
+        ctx.beginPath();
+        ctx.arc((x + i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    // left
+    for (let i = 1; i < board[0].length; i++) {
+        if (x - i < 0 || board[y][x - i] !== 0) break;
+        ctx.beginPath();
+        ctx.arc((x - i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    return;
+}
+
+function knightMove(x, y) {
+    //
+}
+// let xPos = c * tileSize + boardX;
+// let yPos = r * tileSize;
+// first y
+// second x
+// radius is tilesize / 6
+
 
 
 
@@ -459,8 +519,15 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("click", () => {
-    // example button
-    //if (mouseX > canvas.width / 5 * 4 - 45 && mouseX < canvas.width / 5 * 4 + 75 && mouseY > canvas.height / 3 - 20 && mouseY < canvas.height / 3 + 20)
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[0].length; c++) {
+            if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
+                if (board[r][c] !== 0) {
+                    //
+                }
+            }
+        }
+    }
 });
 
 function gameLoop() {
@@ -510,6 +577,8 @@ function gameLoop() {
             }
         }
     }
+
+    rookMove(4, 4);
     
     //if (turn === 2 && winner === 0) {
         //    ctx.textAlign = "center";
