@@ -602,12 +602,22 @@ function bishopMove(x, y) {
 function queenMove(x, y) {
     rookMove(x, y);
     bishopMove(x, y);
+    return;
 }
-// let xPos = c * tileSize + boardX;
-// let yPos = r * tileSize;
-// first y
-// second x
-// radius is tilesize / 6
+
+function kingMove(x, y) {
+    for (let r = -1; r < 2; r++) {
+        for (let c = -1; c < 2; c++) {
+            if (board[y + r][x + c] === 0) {
+                ctx.beginPath();
+                ctx.arc((x + c + 0.5) * tileSize + boardX, (y + r + 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
+        }
+    }
+    return;
+}
 
 
 
@@ -682,7 +692,7 @@ function gameLoop() {
         }
     }
 
-    queenMove(3, 3);
+    kingMove(4, 4);
     
     //if (turn === 2 && winner === 0) {
         //    ctx.textAlign = "center";
