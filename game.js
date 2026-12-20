@@ -459,8 +459,6 @@ function pawnMove(x, y) {
 }
 
 function rookMove(x, y) {
-    x--;
-    y--;
     // down
     for (let i = 1; i < board.length; i++) {
         if (y + i >= 8 || board[y + i][x] !== 0) break;
@@ -522,7 +520,7 @@ function knightMove(x, y) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
-
+    
     // right
     if (y + 2 < 8 && x + 1 < 8 && board[y + 2][x + 1] === 0) {
         ctx.beginPath();
@@ -539,7 +537,7 @@ function knightMove(x, y) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
-
+    
     // down
     if (y + 1 < 8 && x + 2 < 8 && board[y + 1][x + 2] === 0) {
         ctx.beginPath();
@@ -556,7 +554,7 @@ function knightMove(x, y) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
-
+    
     // down
     if (y + 1 < 8 && x - 2 >= 0 && board[y + 1][x - 2] === 0) {
         ctx.beginPath();
@@ -564,6 +562,46 @@ function knightMove(x, y) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
+}
+
+function bishopMove(x, y) {
+    // up right
+    for (let i = 1; i < board.length; i++) {
+        if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) break;
+        ctx.beginPath();
+        ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    // up left
+    for (let i = 1; i < board.length; i++) {
+        if (x - i < 0 || y - i < 0 || board[y - i][x - i] !== 0) break;
+        ctx.beginPath();
+        ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    // down right
+    for (let i = 1; i < board.length; i++) {
+        if (x + i >= 8 || y + i >= 8 || board[y + i][x + i] !== 0) break;
+        ctx.beginPath();
+        ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+    // down left
+    for (let i = 1; i < board.length; i++) {
+        if (x - i < 0 || y + i >= 8 || board[y + i][x - i] !== 0) break;
+        ctx.beginPath();
+        ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fill();
+    }
+}
+
+function queenMove(x, y) {
+    rookMove(x, y);
+    bishopMove(x, y);
 }
 // let xPos = c * tileSize + boardX;
 // let yPos = r * tileSize;
@@ -643,6 +681,8 @@ function gameLoop() {
             }
         }
     }
+
+    queenMove(3, 3);
     
     //if (turn === 2 && winner === 0) {
         //    ctx.textAlign = "center";
