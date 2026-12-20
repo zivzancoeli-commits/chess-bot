@@ -1,14 +1,14 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const board = [
-    [1, 6, 2, 3, 4, 5, 0, 0],
-    [-1, -6, -2, -3, -4, -5, 0, 0],
+    [-2, -3, -4, -5, -6, -4, -3, -2],
+    [-1, -1, -1, -1, -1, -1, -1, -1],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0]
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [2, 3, 4, 5, 6, 4, 3, 2]
 ];
 
 let tileSize = (canvas.height / 8);
@@ -28,6 +28,7 @@ function reset() {
     winner = 0;
     return;
 }
+
 
 function oddNumberCheck(num) {
     numberEven = Number.isInteger(num / 2);
@@ -162,6 +163,7 @@ function drawKnight(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 6, y + 18, 2, 2);
 }
 
+
 function drawBishop(x, y, color) {
     ctx.fillStyle = "black";
     ctx.fillRect(x + tileSize / 2 - 12, y + 48, 24, 4);
@@ -224,15 +226,15 @@ function drawQueen(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 10, y + 40, 24, 4);
     ctx.fillRect(x + tileSize / 2 - 12, y + 44, 4, 4);
     ctx.fillRect(x + tileSize / 2 + 12, y + 44, 4, 4);
-
+    
     //right side
     ctx.fillRect(x + tileSize / 2 + 12, y + 36, 3, 4);
     ctx.fillRect(x + tileSize / 2 + 14, y + 32, 3, 4);
     ctx.fillRect(x + tileSize / 2 + 16, y + 28, 3, 4);
     ctx.fillRect(x + tileSize / 2 + 18, y + 24, 3, 4);
-    ctx.fillRect(x + tileSize / 2 + 20, y + 20, 3, 4);
-    ctx.fillRect(x + tileSize / 2 + 18, y + 16, 3, 4);
-    ctx.fillRect(x + tileSize / 2 + 15, y + 20, 3, 4);
+    ctx.fillRect(x + tileSize / 2 + 21, y + 20, 3, 4);
+    ctx.fillRect(x + tileSize / 2 + 18, y + 16, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 15, y + 20, 4, 4);
     ctx.fillRect(x + tileSize / 2 + 13, y + 24, 3, 2);
     ctx.fillRect(x + tileSize / 2 + 12, y + 26, 3, 2);
     ctx.fillRect(x + tileSize / 2 + 11, y + 28, 3, 2);
@@ -254,8 +256,9 @@ function drawQueen(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 14, y + 32, 3, 4);
     ctx.fillRect(x + tileSize / 2 - 16, y + 28, 3, 4);
     ctx.fillRect(x + tileSize / 2 - 18, y + 24, 3, 4);
+
     ctx.fillRect(x + tileSize / 2 - 21, y + 20, 3, 4);
-    ctx.fillRect(x + tileSize / 2 - 18, y + 16, 3, 4);
+    ctx.fillRect(x + tileSize / 2 - 19, y + 16, 4, 4);
     ctx.fillRect(x + tileSize / 2 - 15, y + 20, 3, 4);
     ctx.fillRect(x + tileSize / 2 - 13, y + 24, 3, 2);
     ctx.fillRect(x + tileSize / 2 - 12, y + 26, 3, 2);
@@ -280,7 +283,7 @@ function drawQueen(x, y, color) {
         ctx.fillStyle = "rgb(40, 40, 40)"
     }
     
-    // left
+    // right
     ctx.fillRect(x + tileSize / 2 - 8, y + 44, 20, 4);
     ctx.fillRect(x + tileSize / 2 + 9, y + 12, 3, 4);
     ctx.fillRect(x + tileSize / 2 + 7, y + 16, 3, 4);
@@ -294,10 +297,11 @@ function drawQueen(x, y, color) {
     ctx.fillRect(x + tileSize / 2 + 14, y + 28, 2, 4);
     ctx.fillRect(x + tileSize / 2 + 16, y + 24, 2, 4);
     ctx.fillRect(x + tileSize / 2 + 15, y + 26, 1, 2);
-    ctx.fillRect(x + tileSize / 2 + 18, y + 20, 2, 4);
     ctx.fillRect(x + tileSize / 2 + 2, y + 26, 4, 14);
     ctx.fillRect(x + tileSize / 2 + 6, y + 36, 6, 4);
-    // right
+    ctx.fillRect(x + tileSize / 2 + 18, y + 20, 3, 4);
+
+    // left
     ctx.fillRect(x + tileSize / 2 + 11, y + 44, - 20, 4);
     ctx.fillRect(x + tileSize / 2 - 6, y + 12, - 3, 4);
     ctx.fillRect(x + tileSize / 2 - 4, y + 16, - 3, 4);
@@ -314,21 +318,131 @@ function drawQueen(x, y, color) {
     ctx.fillRect(x + tileSize / 2 - 15, y + 20, - 3, 4);
     ctx.fillRect(x + tileSize / 2 + 2, y + 26, - 5, 14);
     ctx.fillRect(x + tileSize / 2 - 3, y + 36, - 6, 4);
-        
+
 }
 
 function drawKing(x, y, color) {
     ctx.fillStyle = "black";    
-    ctx.fillRect(x + tileSize / 2 - 6, y + 12, 12, 4);
-
-
-
+    ctx.fillRect(x + tileSize / 2 - 12, y + 48, 24, 4);
+    ctx.fillRect(x + tileSize / 2 - 12, y + 40, 24, 4);
+    ctx.fillRect(x + tileSize / 2 - 14, y + 44, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 10, y + 44, 4, 4);
+    
+    // sides
+    // left
+    ctx.fillRect(x + tileSize / 2 - 16, y + 36, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 20, y + 32, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 22, y + 28, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 24, y + 24, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 24, y + 20, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 22, y + 16, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 18, y + 14, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 14, y + 14, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 16, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 6, y + 18, 4, 4);
+    // right
+    ctx.fillRect(x + tileSize / 2 + 12, y + 36, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 16, y + 32, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 18, y + 28, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 20, y + 24, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 20, y + 20, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 18, y + 16, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 14, y + 14, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 10, y + 14, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 16, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 18, 4, 4);
+    
+    // middle
+    // left
+    ctx.fillRect(x + tileSize / 2 - 4, y + 24, 2, 4);
+    ctx.fillRect(x + tileSize / 2 - 4, y + 28, 2, 4);
+    ctx.fillRect(x + tileSize / 2 - 4, y + 30, 2, 4);
+    ctx.fillRect(x + tileSize / 2 - 6, y + 32, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 8, y + 32, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 30, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 12, y + 28, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 14, y + 26, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 14, y + 24, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 12, y + 22, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 22, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 8, y + 24, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 6, y + 24, 2, 2);
+    // right
+    ctx.fillRect(x + tileSize / 2 + 2, y + 24, 2, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 28, 2, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 30, 2, 4);
+    ctx.fillRect(x + tileSize / 2 + 4, y + 32, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 32, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 8, y + 30, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 10, y + 28, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 12, y + 26, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 12, y + 24, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 10, y + 22, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 8, y + 22, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 24, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 4, y + 24, 2, 2);
+    
+    // top
+    ctx.fillRect(x + tileSize / 2 - 6, y + 2, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 2, y + 2, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 2, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 6, 4, 2);
+    ctx.fillRect(x + tileSize / 2 - 6, y + 6, 4, 2);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 4, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 4, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 8, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 8, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 12, 4, 2);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 12, 4, 2);
+    ctx.fillRect(x + tileSize / 2 - 6, y + 12, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 12, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 6, y + 14, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 14, 4, 4);
+    
+    
+    
     if (color === "white") {
         ctx.fillStyle = color;
     } else {
         ctx.fillStyle = "rgb(40, 40, 40)"
     }
     
+
+    ctx.fillRect(x + tileSize / 2 - 10, y + 44, 20, 4);
+
+    // left side
+    ctx.fillRect(x + tileSize / 2 - 6, y + 8, 12, 4);
+    ctx.fillRect(x + tileSize / 2 - 2, y + 4, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 2, y + 12, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 2, y + 16, 4, 24);
+    ctx.fillRect(x + tileSize / 2 - 18, y + 18, 8, 4);
+    ctx.fillRect(x + tileSize / 2 - 20, y + 20, 8, 4);
+    ctx.fillRect(x + tileSize / 2 - 20, y + 24, 6, 4);
+    ctx.fillRect(x + tileSize / 2 - 18, y + 28, 6, 4);
+    ctx.fillRect(x + tileSize / 2 - 16, y + 32, 8, 4);
+    ctx.fillRect(x + tileSize / 2 - 16, y + 28, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 12, y + 36, 4, 4);
+    ctx.fillRect(x + tileSize / 2 - 12, y + 28, 2, 4);
+    ctx.fillRect(x + tileSize / 2 - 8, y + 34, 6, 6);
+    ctx.fillRect(x + tileSize / 2 - 10, y + 20, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 8, y + 20, 2, 2);
+    ctx.fillRect(x + tileSize / 2 - 8, y + 22, 6, 2);
+
+    // right side
+    ctx.fillRect(x + tileSize / 2 + 10, y + 18, 8, 4);
+    ctx.fillRect(x + tileSize / 2 + 12, y + 20, 8, 4);
+    ctx.fillRect(x + tileSize / 2 + 14, y + 24, 6, 4);
+    ctx.fillRect(x + tileSize / 2 + 12, y + 28, 6, 4);
+    ctx.fillRect(x + tileSize / 2 + 8, y + 32, 8, 4);
+    ctx.fillRect(x + tileSize / 2 + 12, y + 28, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 8, y + 36, 4, 4);
+    ctx.fillRect(x + tileSize / 2 + 12, y + 28, 2, 4);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 34, 6, 6);
+    ctx.fillRect(x + tileSize / 2 + 6, y + 20, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 2, y + 22, 6, 2);
+    ctx.fillRect(x + tileSize / 2 + 8, y + 20, 2, 2);
+    ctx.fillRect(x + tileSize / 2 + 10, y + 30, 2, 2);
+
 }
 
 
