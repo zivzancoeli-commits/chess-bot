@@ -18,6 +18,16 @@ let mouseX = -1;
 let mouseY = -1;
 let botThinking = false;
 
+let pawnClick = false;
+let rookClick = false;
+let knightClick = false;
+let bishopClick = false;
+let queenClick = false;
+let kingClick = false;
+let pieceX = -1;
+let pieceY = -1;
+
+
 function reset() {
     for (let r = 0; r < board.length; r++) {
         for (let c = 0; c < board[r].length; c++) {
@@ -444,20 +454,19 @@ function pawnMove(x, y) {
     if (y === 0) return;
     if (board[y - 1][x] === 0) {
         ctx.beginPath();
-        ctx.arc(x * tileSize + boardX - tileSize / 2, (y - 1) * tileSize - tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
     if (y === 1) return;
-    if (board[y - 2][x] === 0) {
+    if (y === 6 && board[y - 1][x] === 0 && board[y - 2][x] === 0) {
         ctx.beginPath();
-        ctx.arc(x * tileSize + boardX - tileSize / 2, (y - 2) * tileSize - tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+        ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
     return;
 }
-
 function rookMove(x, y) {
     // down
     for (let i = 1; i < board.length; i++) {
@@ -493,7 +502,6 @@ function rookMove(x, y) {
     }
     return;
 }
-
 function knightMove(x, y) {
     // up
     // left
@@ -563,7 +571,6 @@ function knightMove(x, y) {
         ctx.fill();
     }
 }
-
 function bishopMove(x, y) {
     // up right
     for (let i = 1; i < board.length; i++) {
@@ -598,17 +605,15 @@ function bishopMove(x, y) {
         ctx.fill();
     }
 }
-
 function queenMove(x, y) {
     rookMove(x, y);
     bishopMove(x, y);
     return;
 }
-
 function kingMove(x, y) {
     for (let r = -1; r < 2; r++) {
         for (let c = -1; c < 2; c++) {
-            if (board[y + r][x + c] === 0) {
+            if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] === 0) {
                 ctx.beginPath();
                 ctx.arc((x + c + 0.5) * tileSize + boardX, (y + r + 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
                 ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
@@ -619,7 +624,14 @@ function kingMove(x, y) {
     return;
 }
 
-
+function clicksToFalse() {
+    pawnClick = false;
+    rookClick = false;
+    knightClick = false;
+    bishopClick = false;
+    queenClick = false;
+    kingClick = false;
+}
 
 
 
@@ -637,7 +649,40 @@ canvas.addEventListener("click", () => {
         for (let c = 0; c < board[0].length; c++) {
             if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
                 if (board[r][c] !== 0) {
-                    //
+                    if (board[r][c] === 1) {
+                        clicksToFalse();
+                        pawnClick = true;
+                        pieceX = c;
+                        pieceY = r;
+                    } else if (board[r][c] === 2) {
+                        clicksToFalse();
+                        rookClick = true;
+                        pieceX = c;
+                        pieceY = r;
+                    } else if (board[r][c] === 3) {
+                        clicksToFalse();
+                        knightClick = true;
+                        pieceX = c;
+                        pieceY = r;
+                    } else if (board[r][c] === 4) {
+                        clicksToFalse();
+                        bishopClick = true;
+                        pieceX = c;
+                        pieceY = r;
+                    } else if (board[r][c] === 5) {
+                        clicksToFalse();
+                        queenClick = true;
+                        pieceX = c;
+                        pieceY = r;
+                    } else if (board[r][c] === 6) {
+                        clicksToFalse();
+                        kingClick = true;
+                        pieceX = c;
+                        pieceY = r;
+                    }
+                } else {
+                    pieceX = -1;
+                    pieceY = -1;
                 }
             }
         }
@@ -669,13 +714,13 @@ function gameLoop() {
             } else if (board[r][c] === -1) {
                 drawPawn(xPos, yPos, "black");
             } else if (board[r][c] === 2) {
-                drawKnight(xPos, yPos, "white");
+                drawRook(xPos, yPos, "white");
             } else if (board[r][c] === -2) {
-                drawKnight(xPos, yPos, "black");
-            } else if (board[r][c] === 3) {
-                drawRook(xPos, yPos, "white")
-            } else if (board[r][c] === - 3) {
                 drawRook(xPos, yPos, "black");
+            } else if (board[r][c] === 3) {
+                drawKnight(xPos, yPos, "white")
+            } else if (board[r][c] === - 3) {
+                drawKnight(xPos, yPos, "black");
             } else if (board[r][c] === 4) {
                 drawBishop(xPos, yPos, "white");
             } else if (board[r][c] === -4) {
@@ -691,9 +736,23 @@ function gameLoop() {
             }
         }
     }
-
-    kingMove(4, 4);
     
+    if (pieceX !== -1 && pieceY !== -1) {
+        if (pawnClick) {
+            pawnMove(pieceX, pieceY);
+        } else if (rookClick) {
+            rookMove(pieceX, pieceY);
+        } else if (knightClick) {
+            knightMove(pieceX, pieceY);
+        } else if (bishopClick) {
+            bishopMove(pieceX, pieceY);
+        } else if (queenClick) {
+            queenMove(pieceX, pieceY);
+        } else if (kingClick) {
+            kingMove(pieceX, pieceY);
+        }
+    }
+
     //if (turn === 2 && winner === 0) {
         //    ctx.textAlign = "center";
         //    ctx.fillStyle = "red";
