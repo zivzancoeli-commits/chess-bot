@@ -5,7 +5,7 @@ const board = [
     [-1, -1, -1, -1, -1, -1, -1, -1],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 2, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [1, 1, 1, 1, 1, 1, 1, 1],
     [2, 3, 4, 5, 6, 4, 3, 2]
@@ -699,9 +699,55 @@ function rookMove(r, c) {
             }
         }
     } else {
-        //
+        if (r > pieceY) {
+            for (let i = 1; i < board.length - pieceY; i++) {
+                if (con) {
+                    if (board[pieceY + i][pieceX] !== 0) {
+                        if (r === pieceY + i) {
+                            board[pieceY + i][pieceX] = 2;
+                            moved = true;
+                        }
+                        con = false;
+                    } else {
+                        if (r === pieceY + i) {
+                            board[pieceY + i][pieceX] = 2;
+                            moved = true;
+                            con = false;
+                        }
+                    }
+                }
+            }
+        } else {
+            for (let i = 1; i <= pieceY; i++) {
+                if (con) {
+                    if (board[pieceY - i][pieceX] !== 0) {
+                        if (r === pieceY - i) {
+                            board[pieceY - i][pieceX] = 2;
+                            moved = true;
+                        }
+                        con = false;
+                    } else {
+                        if (r === pieceY - i) {
+                            board[pieceY - i][pieceX] = 2;
+                            moved = true;
+                            con = false;
+                        }
+                    }
+                }
+            }
+        }
     }
     if (!moved) return;
+    board[pieceY][pieceX] = 0;
+    pieceX = -1;
+    pieceY = -1;
+    turn = 2;
+    clicksToFalse();
+    return;
+}
+
+function knightMove(r, c) {
+    //
     board[pieceY][pieceX] = 0;
     pieceX = -1;
     pieceY = -1;
