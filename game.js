@@ -5,7 +5,7 @@ const board = [
     [-1, -1, -1, -1, -1, -1, -1, -1],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 2, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [1, 1, 1, 1, 1, 1, 1, 1],
     [2, 3, 4, 5, 6, 4, 3, 2]
@@ -656,6 +656,60 @@ function pawnMove(r, c) {
     return;
 }
 
+function rookMove(r, c) {
+    let con = true;
+    let moved = false;
+    if (r !== pieceY && c !== pieceX) return;
+    if (r === pieceY) {
+        if (c > pieceX) {
+            for (let i = 1; i < board.length - pieceX; i++) {
+                if (con) {
+                    if (board[pieceY][pieceX + i] !== 0) {
+                        if (c === pieceX + i) {
+                            board[pieceY][pieceX + i] = 2;
+                            moved = true;
+                        }
+                        con = false;
+                    } else {
+                        if (c === pieceX + i) {
+                            board[pieceY][pieceX + i] = 2;
+                            moved = true;
+                            con = false;
+                        }
+                    }
+                }
+            }
+        } else {
+            for (let i = 1; i <= pieceX; i++) {
+                if (con) {
+                    if (board[pieceY][pieceX - i] !== 0) {
+                        if (c === pieceX - i) {
+                            board[pieceY][pieceX - i] = 2;
+                            moved = true;
+                        }
+                        con = false;
+                    } else {
+                        if (c === pieceX - i) {
+                            board[pieceY][pieceX - i] = 2;
+                            moved = true;
+                            con = false;
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        //
+    }
+    if (!moved) return;
+    board[pieceY][pieceX] = 0;
+    pieceX = -1;
+    pieceY = -1;
+    turn = 2;
+    clicksToFalse();
+    return;
+}
+
 
 
 canvas.addEventListener("mousemove", (e) => {
@@ -708,7 +762,7 @@ canvas.addEventListener("click", () => {
                         if (pawnClick) {
                             pawnMove(r, c);
                         } else if (rookClick) {
-    
+                            rookMove(r, c);
                         } else if (knightClick) {
     
                         } else if (bishopClick) {
