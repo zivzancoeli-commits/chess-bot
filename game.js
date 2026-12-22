@@ -1,7 +1,7 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-const board = [
-    [-2, -3, -4, -5, -6, -4, -3, -2],
+let board = [
+    [-2, -3, 1, -5, -6, -4, -3, -2],
     [-1, -1, -1, -1, -1, -1, -1, -1],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
@@ -18,6 +18,9 @@ let mouseX = -1;
 let mouseY = -1;
 let botThinking = false;
 let turn = 1;
+let promote = false;
+let num = 0;
+// Ignore it. It doesn't do much
 
 let pawnClick = false;
 let rookClick = false;
@@ -625,7 +628,6 @@ function kingClicking(x, y) {
     }
     return;
 }
-
 function clicksToFalse() {
     pawnClick = false;
     rookClick = false;
@@ -651,7 +653,9 @@ function pawnMove(r, c) {
     board[pieceY][pieceX] = 0;
     pieceX = -1;
     pieceY = -1;
-    turn = 2;
+    if (r !== 0) {
+        turn = 2;
+    }
     clicksToFalse();
     return;
 }
@@ -906,6 +910,92 @@ function kingMove(r, c) {
     return;
 }
 
+function checkCheck() {
+    let kingR = -1;
+    let kingC = -1;
+    let blackR = -1;
+    let blackC = -1;
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[r].length; c++) {
+            if (board[r][c] === 6) {
+                kingR = r;
+                kingC = c;
+            }
+            if (board[r][c] === -6) {
+                blackR = r;
+                blackC = c;
+            }
+        }
+    }
+    if (kingR - blackR >= -1 && kingR - blackR <= 1 && kingC - blackC >= -1 && kingC - blackC <= 1) {
+        return true
+    }
+    // rook/queen
+    // up
+    for (let i = 1; i < board.length; i++) {
+        r = kingR - i;
+        if (r >= 8 || r < 0) break;
+        if (board[r][kingC] === -2 || board[r][kingC] === -5) return true
+        if (board[r][kingC] !== 0) break;
+    }
+    // down
+    for (let i = 1; i < board.length; i++) {
+        r = kingR + i;
+        if (r >= 8 || r < 0) break;
+        if (board[r][kingC] === -2 || board[r][kingC] === -5) return true
+        if (board[r][kingC] !== 0) break;
+    }
+    // left
+    for (let i = 1; i < board.length; i++) {
+        c = kingC - i;
+        if (c >= 8 || c < 0) break;
+        if (board[kingR][c] === -2 || board[kingR][c] === -5) return true
+        if (board[kingR][c] !== 0) break;
+    }
+    // right
+    for (let i = 1; i < board.length; i++) {
+        c = kingC + i;
+        if (c >= 8 || c < 0) break;
+        if (board[kingR][c] === -2 || board[kingR][c] === -5) return true
+        if (board[kingR][c] !== 0) break;
+    }
+    
+    // bishop/queen
+    //down-right
+    for (let i = 1; i < board.length; i++) {
+        r = kingR + i;
+        c = kingC + i;
+        if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
+        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] !== 0) break;
+    }
+    // down-left
+    for (let i = -1; i > -board.length; i--) {
+        r = kingR - i;
+        c = kingC + i;
+        if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
+        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] !== 0) break;
+    }
+    // up-right
+    for (let i = 1; i < board.length; i++) {
+        r = kingR - i;
+        c = kingC + i;
+        if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
+        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] !== 0) break;
+    }
+    // up-left
+    for (let i = -1; i > -board.length; i--) {
+        r = kingR + i;
+        c = kingC + i;
+        if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
+        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] !== 0) break;
+    }
+    return false;
+}
+
 
 
 canvas.addEventListener("mousemove", (e) => {
@@ -922,7 +1012,31 @@ canvas.addEventListener("click", () => {
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board[0].length; c++) {
                 if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
-                    if (board[r][c] > 0) {
+                    if (promote) {
+                        for (let i = 0; i < board[0].length; i++) {
+                            if (board[0][i] === 1) {
+                                if (c === i) {
+                                    if (r === 0) {
+                                        board[0][i] = 5;
+                                        turn = 2;
+                                    } else if (r === 1) {
+                                        board[0][i] = 3;
+                                        turn = 2;
+                                    } else if (r === 2) {
+                                        board[0][i] = 2;
+                                        turn = 2;
+                                    } else if (r === 3) {
+                                        board[0][i] = 4;
+                                        turn = 2;
+                                    } else if (r === 4) {
+                                        // back one move (IDK how that's a problem for later)
+                                    } else {
+                                        return
+                                    }
+                                }
+                            }
+                        }
+                    } else if (board[r][c] > 0) {
                         if (board[r][c] === 1) {
                             clicksToFalse();
                             pawnClick = true;
@@ -1046,9 +1160,53 @@ function gameLoop() {
 
     for (let i = 0; i < board[0].length; i++) {
         if (board[0][i] === 1) {
-            //promote queen
-        }
+            promote = true;
+            if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > 0 && mouseY < tileSize) {
+                ctx.fillStyle = "rgb(200, 200, 200)"
+            } else {
+                ctx.fillStyle = "white";
+            }
+            ctx.fillRect(i * tileSize + boardX, 0, tileSize, tileSize)
+
+            if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > tileSize && mouseY < tileSize * 2) {
+                ctx.fillStyle = "rgb(200, 200, 200)"
+            } else {
+                ctx.fillStyle = "white";
+            }
+            ctx.fillRect(i * tileSize + boardX, tileSize, tileSize, tileSize)
+
+            if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > tileSize * 2 && mouseY < tileSize * 3) {
+                ctx.fillStyle = "rgb(200, 200, 200)"
+            } else {
+                ctx.fillStyle = "white";
+            }
+            ctx.fillRect(i * tileSize + boardX, tileSize * 2, tileSize, tileSize)
+
+            if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > tileSize * 3 && mouseY < tileSize * 4) {
+                ctx.fillStyle = "rgb(200, 200, 200)"
+            } else {
+                ctx.fillStyle = "white";
+            }
+            ctx.fillRect(i * tileSize + boardX, tileSize * 3, tileSize, tileSize)
+            
+            drawQueen(i * tileSize + boardX, 0, "white")
+            drawKnight(i * tileSize + boardX, tileSize, "white")
+            drawRook(i * tileSize + boardX, tileSize * 2, "white")
+            drawBishop(i * tileSize + boardX, tileSize * 3, "white")
+            if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > tileSize * 4 && mouseY < tileSize * 4.5) {
+                ctx.fillStyle = "rgb(200, 200, 200)"
+            } else {
+                ctx.fillStyle = "rgb(241, 241, 241)";
+            }
+            ctx.fillRect(i * tileSize + boardX, tileSize * 4, tileSize, tileSize / 2);
+            ctx.font = "18px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgb(38, 38, 38)";
+            ctx.fillText("x", i * tileSize + boardX + tileSize / 2, tileSize * 4.35);
+        } else num++;
     }
+    if (num === 8) promote = false;
+    num = 0;
 
     /*if (turn === 2 && winner === 0) {
            ctx.textAlign = "center";
