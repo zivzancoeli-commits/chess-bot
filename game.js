@@ -17,6 +17,7 @@ let boardX = (canvas.width - boardSize) / 2;
 let mouseX = -1;
 let mouseY = -1;
 let botThinking = false;
+let turn = 1;
 
 let pawnClick = false;
 let rookClick = false;
@@ -26,6 +27,7 @@ let queenClick = false;
 let kingClick = false;
 let pieceX = -1;
 let pieceY = -1;
+let pieceClick = false;
 
 
 function reset() {
@@ -450,7 +452,7 @@ function drawKing(x, y, color) {
 }
 
 // take pieces missing
-function pawnMove(x, y) {
+function pawnClicking(x, y) {
     if (y === 0) return;
     if (board[y - 1][x] === 0) {
         ctx.beginPath();
@@ -467,7 +469,7 @@ function pawnMove(x, y) {
     }
     return;
 }
-function rookMove(x, y) {
+function rookClicking(x, y) {
     // down
     for (let i = 1; i < board.length; i++) {
         if (y + i >= 8 || board[y + i][x] !== 0) break;
@@ -502,7 +504,7 @@ function rookMove(x, y) {
     }
     return;
 }
-function knightMove(x, y) {
+function knightClicking(x, y) {
     // up
     // left
     if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] === 0) {
@@ -571,7 +573,7 @@ function knightMove(x, y) {
         ctx.fill();
     }
 }
-function bishopMove(x, y) {
+function bishopClicking(x, y) {
     // up right
     for (let i = 1; i < board.length; i++) {
         if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) break;
@@ -605,12 +607,12 @@ function bishopMove(x, y) {
         ctx.fill();
     }
 }
-function queenMove(x, y) {
-    rookMove(x, y);
-    bishopMove(x, y);
+function queenClicking(x, y) {
+    rookClicking(x, y);
+    bishopClicking(x, y);
     return;
 }
-function kingMove(x, y) {
+function kingClicking(x, y) {
     for (let r = -1; r < 2; r++) {
         for (let c = -1; c < 2; c++) {
             if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] === 0) {
@@ -631,6 +633,27 @@ function clicksToFalse() {
     bishopClick = false;
     queenClick = false;
     kingClick = false;
+    pieceClick = false;
+}
+
+
+function pawnMove(r, c) {
+    if (r !== pieceY - 1 && r !== pieceY - 2) return;
+    if (r === pieceY - 2 && pieceY === 6 && board[pieceY - 1][pieceX] === 0 && board[pieceY - 2][pieceX] === 0 && pieceX === c) {
+        board[r][c] = 1;
+    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX] === 0 && pieceX === c) {
+        board[pieceY - 1][pieceX] = 1;
+    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX - 1] < 0 && c === pieceX - 1) {
+        board[pieceY - 1][pieceX - 1] = 1;
+    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX + 1] < 0 && c === pieceX + 1) {
+        board[pieceY - 1][pieceX + 1] = 1;
+    } else return;
+    board[pieceY][pieceX] = 0;
+    pieceX = -1;
+    pieceY = -1;
+    turn = 2;
+    clicksToFalse();
+    return;
 }
 
 
@@ -645,44 +668,60 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("click", () => {
-    for (let r = 0; r < board.length; r++) {
-        for (let c = 0; c < board[0].length; c++) {
-            if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
-                if (board[r][c] !== 0) {
-                    if (board[r][c] === 1) {
-                        clicksToFalse();
-                        pawnClick = true;
-                        pieceX = c;
-                        pieceY = r;
-                    } else if (board[r][c] === 2) {
-                        clicksToFalse();
-                        rookClick = true;
-                        pieceX = c;
-                        pieceY = r;
-                    } else if (board[r][c] === 3) {
-                        clicksToFalse();
-                        knightClick = true;
-                        pieceX = c;
-                        pieceY = r;
-                    } else if (board[r][c] === 4) {
-                        clicksToFalse();
-                        bishopClick = true;
-                        pieceX = c;
-                        pieceY = r;
-                    } else if (board[r][c] === 5) {
-                        clicksToFalse();
-                        queenClick = true;
-                        pieceX = c;
-                        pieceY = r;
-                    } else if (board[r][c] === 6) {
-                        clicksToFalse();
-                        kingClick = true;
-                        pieceX = c;
-                        pieceY = r;
+    if (turn === 1 || turn === 2) {
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board[0].length; c++) {
+                if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
+                    if (board[r][c] > 0) {
+                        if (board[r][c] === 1) {
+                            clicksToFalse();
+                            pawnClick = true;
+                            pieceX = c;
+                            pieceY = r;
+                        } else if (board[r][c] === 2) {
+                            clicksToFalse();
+                            rookClick = true;
+                            pieceX = c;
+                            pieceY = r;
+                        } else if (board[r][c] === 3) {
+                            clicksToFalse();
+                            knightClick = true;
+                            pieceX = c;
+                            pieceY = r;
+                        } else if (board[r][c] === 4) {
+                            clicksToFalse();
+                            bishopClick = true;
+                            pieceX = c;
+                            pieceY = r;
+                        } else if (board[r][c] === 5) {
+                            clicksToFalse();
+                            queenClick = true;
+                            pieceX = c;
+                            pieceY = r;
+                        } else if (board[r][c] === 6) {
+                            clicksToFalse();
+                            kingClick = true;
+                            pieceX = c;
+                            pieceY = r;
+                        }
+                    } else if (pieceClick) {
+                        if (pawnClick) {
+                            pawnMove(r, c);
+                        } else if (rookClick) {
+    
+                        } else if (knightClick) {
+    
+                        } else if (bishopClick) {
+    
+                        } else if (queenClick) {
+    
+                        } else if (kingClick) {
+    
+                        }
+                    } else {
+                        pieceX = -1;
+                        pieceY = -1;
                     }
-                } else {
-                    pieceX = -1;
-                    pieceY = -1;
                 }
             }
         }
@@ -690,6 +729,7 @@ canvas.addEventListener("click", () => {
 });
 
 function gameLoop() {
+    if (pawnClick || rookClick || knightClick || bishopClick || kingClick || queenClick) pieceClick = true;
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
@@ -737,36 +777,43 @@ function gameLoop() {
         }
     }
     
+    // draw piece click
     if (pieceX !== -1 && pieceY !== -1) {
         if (pawnClick) {
-            pawnMove(pieceX, pieceY);
+            pawnClicking(pieceX, pieceY);
         } else if (rookClick) {
-            rookMove(pieceX, pieceY);
+            rookClicking(pieceX, pieceY);
         } else if (knightClick) {
-            knightMove(pieceX, pieceY);
+            knightClicking(pieceX, pieceY);
         } else if (bishopClick) {
-            bishopMove(pieceX, pieceY);
+            bishopClicking(pieceX, pieceY);
         } else if (queenClick) {
-            queenMove(pieceX, pieceY);
+            queenClicking(pieceX, pieceY);
         } else if (kingClick) {
-            kingMove(pieceX, pieceY);
+            kingClicking(pieceX, pieceY);
         }
     }
 
-    //if (turn === 2 && winner === 0) {
-        //    ctx.textAlign = "center";
-        //    ctx.fillStyle = "red";
-        //    ctx.font = "28px sans-serif";
-        //    ctx.fillText("Bot Thinking", canvas.width / 5 * 4 + 15, canvas.height / 3 - 80)
-    //    
-    //    if (!botThinking) {
-    //        botThinking = true;
-    //        setTimeout(() => {
-    //            botMove();
-    //            botThinking = false;
-    //        }, 0);
-    //    }
-    //}
+    for (let i = 0; i < board[0].length; i++) {
+        if (board[0][i] === 1) {
+            //promote queen
+        }
+    }
+
+    /*if (turn === 2 && winner === 0) {
+           ctx.textAlign = "center";
+           ctx.fillStyle = "red";
+           ctx.font = "28px sans-serif";
+           ctx.fillText("Bot Thinking", canvas.width / 5 * 4 + 15, canvas.height / 3 - 80)
+       
+       if (!botThinking) {
+           botThinking = true;
+           setTimeout(() => {
+               botMove();
+               botThinking = false;
+           }, 0);
+       }
+    }*/
     
     requestAnimationFrame(gameLoop);
 }
