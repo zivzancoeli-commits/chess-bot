@@ -822,7 +822,6 @@ function knightMove(r, c) {
     clicksToFalse();
     return;
 }
-
 function bishopMove(r, c) {
     let moved = false;
     if (Math.abs(r - pieceY) === Math.abs(c - pieceX)) {
@@ -895,6 +894,18 @@ function queenMove(r, c) {
         bishopMove(r, c);
     }
 }
+function kingMove(r, c) {
+    if (pieceY - r >= -1 && pieceY - r <= 1 && pieceX - c >= -1 && pieceX - c <= 1) {
+        board[r][c] = 6;
+    } else return;
+    board[pieceY][pieceX] = 0;
+    pieceX = -1;
+    pieceY = -1;
+    turn = 2;
+    clicksToFalse();
+    return;
+}
+
 
 
 canvas.addEventListener("mousemove", (e) => {
@@ -955,7 +966,7 @@ canvas.addEventListener("click", () => {
                         } else if (queenClick) {
                             queenMove(r, c);
                         } else if (kingClick) {
-    
+                            kingMove(r, c);
                         }
                     } else {
                         pieceX = -1;
