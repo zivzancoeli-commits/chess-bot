@@ -665,13 +665,21 @@ function rookMove(r, c) {
                 if (con) {
                     if (board[pieceY][pieceX + i] !== 0) {
                         if (c === pieceX + i) {
-                            board[pieceY][pieceX + i] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                         }
                         con = false;
                     } else {
                         if (c === pieceX + i) {
-                            board[pieceY][pieceX + i] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                             con = false;
                         }
@@ -683,13 +691,21 @@ function rookMove(r, c) {
                 if (con) {
                     if (board[pieceY][pieceX - i] !== 0) {
                         if (c === pieceX - i) {
-                            board[pieceY][pieceX - i] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                         }
                         con = false;
                     } else {
                         if (c === pieceX - i) {
-                            board[pieceY][pieceX - i] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                             con = false;
                         }
@@ -703,13 +719,21 @@ function rookMove(r, c) {
                 if (con) {
                     if (board[pieceY + i][pieceX] !== 0) {
                         if (r === pieceY + i) {
-                            board[pieceY + i][pieceX] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                         }
                         con = false;
                     } else {
                         if (r === pieceY + i) {
-                            board[pieceY + i][pieceX] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                             con = false;
                         }
@@ -721,13 +745,21 @@ function rookMove(r, c) {
                 if (con) {
                     if (board[pieceY - i][pieceX] !== 0) {
                         if (r === pieceY - i) {
-                            board[pieceY - i][pieceX] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                         }
                         con = false;
                     } else {
                         if (r === pieceY - i) {
-                            board[pieceY - i][pieceX] = 2;
+                            if (queenClick) {
+                                board[r][c] = 5
+                            } else {
+                                board[r][c] = 2;
+                            }
                             moved = true;
                             con = false;
                         }
@@ -790,6 +822,7 @@ function knightMove(r, c) {
     clicksToFalse();
     return;
 }
+
 function bishopMove(r, c) {
     let moved = false;
     if (Math.abs(r - pieceY) === Math.abs(c - pieceX)) {
@@ -797,7 +830,11 @@ function bishopMove(r, c) {
         if (r < pieceY && c > pieceX) {
             for (let i = 1; i < board.length; i++) {
                 if (pieceY - i === r && pieceX + i === c && board[pieceY - i][pieceX + i] <= 0) {
-                    board[r][c] = 4;
+                    if (queenClick) {
+                        board[r][c] = 5
+                    } else {
+                        board[r][c] = 4;
+                    }
                     moved = true;
                 }
                 if (board[pieceY - i][pieceX + i] !== 0) break;
@@ -806,7 +843,11 @@ function bishopMove(r, c) {
         } else if (r < pieceY && c < pieceX) {
             for (let i = 1; i < board.length; i++) {
                 if (pieceY - i === r && pieceX - i === c && board[pieceY - i][pieceX - i] <= 0) {
-                    board[r][c] = 4;
+                    if (queenClick) {
+                        board[r][c] = 5
+                    } else {
+                        board[r][c] = 4;
+                    }
                     moved = true;
                 }
                 if (board[pieceY - i][pieceX - i] !== 0) break;
@@ -815,7 +856,11 @@ function bishopMove(r, c) {
         } else if (r > pieceY && c > pieceX) {
             for (let i = 1; i < board.length; i++) {
                 if (pieceY + i === r && pieceX + i === c && board[pieceY + i][pieceX + i] <= 0) {
-                    board[r][c] = 4;
+                    if (queenClick) {
+                        board[r][c] = 5
+                    } else {
+                        board[r][c] = 4;
+                    }
                     moved = true;
                 }
                 if (board[pieceY + i][pieceX + i] !== 0) break;
@@ -824,7 +869,11 @@ function bishopMove(r, c) {
         } else if (r > pieceY && pieceX > c) {
             for (let i = 1; i < board.length; i++) {
                 if (pieceY + i === r && pieceX - i === c && board[pieceY + i][pieceX - i] <= 0) {
-                    board[r][c] = 4;
+                    if (queenClick) {
+                        board[r][c] = 5
+                    } else {
+                        board[r][c] = 4;
+                    }
                     moved = true;
                 }
                 if (board[pieceY + i][pieceX - i] !== 0) break;
@@ -840,7 +889,11 @@ function bishopMove(r, c) {
     return;
 }
 function queenMove(r, c) {
-    //
+    if (r === pieceY || c === pieceX) {
+        rookMove(r, c);
+    } else {
+        bishopMove(r, c);
+    }
 }
 
 
