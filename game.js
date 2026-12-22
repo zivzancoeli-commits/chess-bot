@@ -747,7 +747,44 @@ function rookMove(r, c) {
 }
 
 function knightMove(r, c) {
-    //
+    if (r === pieceY - 2 && c === pieceX - 1) {
+        // up
+        // left
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY - 2 && c === pieceX + 1) {
+        // right
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY + 2 && c === pieceX - 1) {
+        // down
+        // left
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY + 2 && c === pieceX + 1) {
+        // right
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY - 1 && c === pieceX + 2) {
+        // right
+        // up
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY + 1 && c === pieceX + 2) {
+        // down
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY - 1 && c === pieceX - 2) {
+        // left
+        // up
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else if (r === pieceY + 1 && c === pieceX - 2) {
+        // down
+        if (board[r][c] > 0) return;
+        board[r][c] = 3;
+    } else return;
+
     board[pieceY][pieceX] = 0;
     pieceX = -1;
     pieceY = -1;
@@ -810,7 +847,7 @@ canvas.addEventListener("click", () => {
                         } else if (rookClick) {
                             rookMove(r, c);
                         } else if (knightClick) {
-    
+                            knightMove(r, c);
                         } else if (bishopClick) {
     
                         } else if (queenClick) {
