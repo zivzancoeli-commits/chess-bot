@@ -655,7 +655,6 @@ function pawnMove(r, c) {
     clicksToFalse();
     return;
 }
-
 function rookMove(r, c) {
     let con = true;
     let moved = false;
@@ -745,7 +744,6 @@ function rookMove(r, c) {
     clicksToFalse();
     return;
 }
-
 function knightMove(r, c) {
     if (r === pieceY - 2 && c === pieceX - 1) {
         // up
@@ -784,7 +782,7 @@ function knightMove(r, c) {
         if (board[r][c] > 0) return;
         board[r][c] = 3;
     } else return;
-
+    
     board[pieceY][pieceX] = 0;
     pieceX = -1;
     pieceY = -1;
@@ -792,7 +790,58 @@ function knightMove(r, c) {
     clicksToFalse();
     return;
 }
-
+function bishopMove(r, c) {
+    let moved = false;
+    if (Math.abs(r - pieceY) === Math.abs(c - pieceX)) {
+        // up right
+        if (r < pieceY && c > pieceX) {
+            for (let i = 1; i < board.length; i++) {
+                if (pieceY - i === r && pieceX + i === c && board[pieceY - i][pieceX + i] <= 0) {
+                    board[r][c] = 4;
+                    moved = true;
+                }
+                if (board[pieceY - i][pieceX + i] !== 0) break;
+            }
+        // up left
+        } else if (r < pieceY && c < pieceX) {
+            for (let i = 1; i < board.length; i++) {
+                if (pieceY - i === r && pieceX - i === c && board[pieceY - i][pieceX - i] <= 0) {
+                    board[r][c] = 4;
+                    moved = true;
+                }
+                if (board[pieceY - i][pieceX - i] !== 0) break;
+            }
+            // down right
+        } else if (r > pieceY && c > pieceX) {
+            for (let i = 1; i < board.length; i++) {
+                if (pieceY + i === r && pieceX + i === c && board[pieceY + i][pieceX + i] <= 0) {
+                    board[r][c] = 4;
+                    moved = true;
+                }
+                if (board[pieceY + i][pieceX + i] !== 0) break;
+            }
+            // down left
+        } else if (r > pieceY && pieceX > c) {
+            for (let i = 1; i < board.length; i++) {
+                if (pieceY + i === r && pieceX - i === c && board[pieceY + i][pieceX - i] <= 0) {
+                    board[r][c] = 4;
+                    moved = true;
+                }
+                if (board[pieceY + i][pieceX - i] !== 0) break;
+            }
+        }
+    } else return;
+    if (!moved) return;
+    board[pieceY][pieceX] = 0;
+    pieceX = -1;
+    pieceY = -1;
+    turn = 2;
+    clicksToFalse();
+    return;
+}
+function queenMove(r, c) {
+    //
+}
 
 
 canvas.addEventListener("mousemove", (e) => {
@@ -849,9 +898,9 @@ canvas.addEventListener("click", () => {
                         } else if (knightClick) {
                             knightMove(r, c);
                         } else if (bishopClick) {
-    
+                            bishopMove(r, c);
                         } else if (queenClick) {
-    
+                            queenMove(r, c);
                         } else if (kingClick) {
     
                         }
