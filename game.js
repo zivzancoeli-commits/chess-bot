@@ -1,7 +1,7 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 let board = [
-    [-2, -3, 1, -5, -6, -4, -3, -2],
+    [-2, -3, -4, -5, -6, -4, -3, -2],
     [-1, -1, -1, -1, -1, -1, -1, -1],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
@@ -21,6 +21,8 @@ let turn = 1;
 let promote = false;
 let num = 0;
 // Ignore it. It doesn't do much
+let col = 1;
+// 1 = white -1 = black
 
 let pawnClick = false;
 let rookClick = false;
@@ -640,17 +642,20 @@ function clicksToFalse() {
 
 
 function pawnMove(r, c) {
+    let boardCopy = structuredClone(board);
     if (r !== pieceY - 1 && r !== pieceY - 2) return;
     if (r === pieceY - 2 && pieceY === 6 && board[pieceY - 1][pieceX] === 0 && board[pieceY - 2][pieceX] === 0 && pieceX === c) {
-        board[r][c] = 1;
+        boardCopy[r][c] = 1;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX] === 0 && pieceX === c) {
-        board[pieceY - 1][pieceX] = 1;
+        boardCopy[pieceY - 1][pieceX] = 1;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX - 1] < 0 && c === pieceX - 1) {
-        board[pieceY - 1][pieceX - 1] = 1;
+        boardCopy[pieceY - 1][pieceX - 1] = 1;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX + 1] < 0 && c === pieceX + 1) {
-        board[pieceY - 1][pieceX + 1] = 1;
+        boardCopy[pieceY - 1][pieceX + 1] = 1;
     } else return;
-    board[pieceY][pieceX] = 0;
+    boardCopy[pieceY][pieceX] = 0;
+    if (checkCheck(1, boardCopy)) return;
+    board = boardCopy;
     pieceX = -1;
     pieceY = -1;
     if (r !== 0) {
@@ -660,19 +665,20 @@ function pawnMove(r, c) {
     return;
 }
 function rookMove(r, c) {
+    let boardCopy = structuredClone(board);
     let con = true;
     let moved = false;
     if (r !== pieceY && c !== pieceX) return;
     if (r === pieceY) {
         if (c > pieceX) {
-            for (let i = 1; i < board.length - pieceX; i++) {
+            for (let i = 1; i < boardCopy.length - pieceX; i++) {
                 if (con) {
-                    if (board[pieceY][pieceX + i] !== 0) {
+                    if (boardCopy[pieceY][pieceX + i] !== 0) {
                         if (c === pieceX + i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                         }
@@ -680,9 +686,9 @@ function rookMove(r, c) {
                     } else {
                         if (c === pieceX + i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                             con = false;
@@ -693,12 +699,12 @@ function rookMove(r, c) {
         } else {
             for (let i = 1; i <= pieceX; i++) {
                 if (con) {
-                    if (board[pieceY][pieceX - i] !== 0) {
+                    if (boardCopy[pieceY][pieceX - i] !== 0) {
                         if (c === pieceX - i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                         }
@@ -706,9 +712,9 @@ function rookMove(r, c) {
                     } else {
                         if (c === pieceX - i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                             con = false;
@@ -719,14 +725,14 @@ function rookMove(r, c) {
         }
     } else {
         if (r > pieceY) {
-            for (let i = 1; i < board.length - pieceY; i++) {
+            for (let i = 1; i < boardCopy.length - pieceY; i++) {
                 if (con) {
-                    if (board[pieceY + i][pieceX] !== 0) {
+                    if (boardCopy[pieceY + i][pieceX] !== 0) {
                         if (r === pieceY + i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                         }
@@ -734,9 +740,9 @@ function rookMove(r, c) {
                     } else {
                         if (r === pieceY + i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                             con = false;
@@ -747,12 +753,12 @@ function rookMove(r, c) {
         } else {
             for (let i = 1; i <= pieceY; i++) {
                 if (con) {
-                    if (board[pieceY - i][pieceX] !== 0) {
+                    if (boardCopy[pieceY - i][pieceX] !== 0) {
                         if (r === pieceY - i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                         }
@@ -760,9 +766,9 @@ function rookMove(r, c) {
                     } else {
                         if (r === pieceY - i) {
                             if (queenClick) {
-                                board[r][c] = 5
+                                boardCopy[r][c] = 5
                             } else {
-                                board[r][c] = 2;
+                                boardCopy[r][c] = 2;
                             }
                             moved = true;
                             con = false;
@@ -773,7 +779,9 @@ function rookMove(r, c) {
         }
     }
     if (!moved) return;
-    board[pieceY][pieceX] = 0;
+    boardCopy[pieceY][pieceX] = 0;
+    if (checkCheck(1, boardCopy)) return;
+    board = boardCopy;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -912,18 +920,18 @@ function kingMove(r, c) {
 
 // 1 = white
 // -1 = blac
-function checkCheck(col) {
+function checkCheck(col, checkBoard) {
     let kingR = -1;
     let kingC = -1;
     let otherR = -1;
     let otherC = -1;
-    for (let r = 0; r < board.length; r++) {
-        for (let c = 0; c < board[r].length; c++) {
-            if (board[r][c] === col * 6) {
+    for (let r = 0; r < checkBoard.length; r++) {
+        for (let c = 0; c < checkBoard[r].length; c++) {
+            if (checkBoard[r][c] === col * 6) {
                 kingR = r;
                 kingC = c;
             }
-            if (board[r][c] === col * -6) {
+            if (checkBoard[r][c] === col * -6) {
                 otherR = r;
                 otherC = c;
             }
@@ -934,72 +942,72 @@ function checkCheck(col) {
     }
     // rook/queen
     // up
-    for (let i = 1; i < board.length; i++) {
+    for (let i = 1; i < checkBoard.length; i++) {
         r = kingR - i;
         if (r >= 8 || r < 0) break;
-        if (board[r][kingC] === col * -2 || board[r][kingC] === col *-5) return true
-        if (board[r][kingC] !== 0) break;
+        if (checkBoard[r][kingC] === col * -2 || checkBoard[r][kingC] === col *-5) return true
+        if (checkBoard[r][kingC] !== 0) break;
     }
     // down
-    for (let i = 1; i < board.length; i++) {
+    for (let i = 1; i < checkBoard.length; i++) {
         r = kingR + i;
         if (r >= 8 || r < 0) break;
-        if (board[r][kingC] === col * -2 || board[r][kingC] === col * -5) return true
-        if (board[r][kingC] !== 0) break;
+        if (checkBoard[r][kingC] === col * -2 || checkBoard[r][kingC] === col * -5) return true
+        if (checkBoard[r][kingC] !== 0) break;
     }
     // left
-    for (let i = 1; i < board.length; i++) {
+    for (let i = 1; i < checkBoard.length; i++) {
         c = kingC - i;
         if (c >= 8 || c < 0) break;
-        if (board[kingR][c] === col * -2 || board[kingR][c] === col * -5) return true
-        if (board[kingR][c] !== 0) break;
+        if (checkBoard[kingR][c] === col * -2 || checkBoard[kingR][c] === col * -5) return true
+        if (checkBoard[kingR][c] !== 0) break;
     }
     // right
     for (let i = 1; i < board.length; i++) {
         c = kingC + i;
         if (c >= 8 || c < 0) break;
-        if (board[kingR][c] === col * -2 || board[kingR][c] === col * -5) return true
-        if (board[kingR][c] !== 0) break;
+        if (checkBoard[kingR][c] === col * -2 || checkBoard[kingR][c] === col * -5) return true
+        if (checkBoard[kingR][c] !== 0) break;
     }
     
     // bishop/queen
     //down-right
-    for (let i = 1; i < board.length; i++) {
+    for (let i = 1; i < checkBoard.length; i++) {
         r = kingR + i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
-        if (board[r][c] !== 0) break;
+        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] !== 0) break;
     }
     // down-left
-    for (let i = -1; i > -board.length; i--) {
+    for (let i = -1; i > -checkBoard.length; i--) {
         r = kingR - i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
-        if (board[r][c] !== 0) break;
+        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] !== 0) break;
     }
     // up-right
-    for (let i = 1; i < board.length; i++) {
+    for (let i = 1; i < checkBoard.length; i++) {
         r = kingR - i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
-        if (board[r][c] !== 0) break;
+        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] !== 0) break;
     }
     // up-left
-    for (let i = -1; i > -board.length; i--) {
+    for (let i = -1; i > -checkBoard.length; i--) {
         r = kingR + i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
-        if (board[r][c] !== 0) break;
+        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] !== 0) break;
     }
 
     // knight checks
-    if (board[kingR - 2]?.[kingC - 1] === col * -3 || board[kingR - 2]?.[kingC + 1] === col * -3 || board[kingR - 1]?.[kingC + 2] === col * -3 || board[kingR + 1]?.[kingC + 2] === col * -3 || board[kingR + 2]?.[kingC + 1] === col * -3 || board[kingR + 2]?.[kingC - 1] === col * -3 || board[kingR + 1]?.[kingC - 2] === col * -3 || board[kingR - 1]?.[kingC - 2] === col * -3) return true;
+    if (checkBoard[kingR - 2]?.[kingC - 1] === col * -3 || checkBoard[kingR - 2]?.[kingC + 1] === col * -3 || checkBoard[kingR - 1]?.[kingC + 2] === col * -3 || checkBoard[kingR + 1]?.[kingC + 2] === col * -3 || checkBoard[kingR + 2]?.[kingC + 1] === col * -3 || checkBoard[kingR + 2]?.[kingC - 1] === col * -3 || checkBoard[kingR + 1]?.[kingC - 2] === col * -3 || checkBoard[kingR - 1]?.[kingC - 2] === col * -3) return true;
     //pawn checks
-    if (board[kingR - col * 1]?.[kingC + 1] === col * -1 || board[kingR - col * 1]?.[kingC - 1] === col * -1) return true;
+    if (checkBoard[kingR - col * 1]?.[kingC + 1] === col * -1 || checkBoard[kingR - col * 1]?.[kingC - 1] === col * -1) return true;
     return false;
 }
 
@@ -1120,29 +1128,29 @@ function gameLoop() {
         for (let c = 0; c < board[0].length; c++) {
             let xPos = c * tileSize + boardX;
             let yPos = r * tileSize;
-            if (board[r][c] === 1) {
+            if (board[r][c] === 1 * col) {
                 drawPawn(xPos, yPos, "white");
-            } else if (board[r][c] === -1) {
+            } else if (board[r][c] === -1 * col) {
                 drawPawn(xPos, yPos, "black");
-            } else if (board[r][c] === 2) {
+            } else if (board[r][c] === 2 * col) {
                 drawRook(xPos, yPos, "white");
-            } else if (board[r][c] === -2) {
+            } else if (board[r][c] === -2 * col) {
                 drawRook(xPos, yPos, "black");
-            } else if (board[r][c] === 3) {
+            } else if (board[r][c] === 3 * col) {
                 drawKnight(xPos, yPos, "white")
-            } else if (board[r][c] === - 3) {
+            } else if (board[r][c] === - 3 * col) {
                 drawKnight(xPos, yPos, "black");
-            } else if (board[r][c] === 4) {
+            } else if (board[r][c] === 4 * col) {
                 drawBishop(xPos, yPos, "white");
-            } else if (board[r][c] === -4) {
+            } else if (board[r][c] === -4 * col) {
                 drawBishop(xPos, yPos, "black");
-            } else if (board[r][c] === 5) {
+            } else if (board[r][c] === 5 * col) {
                 drawQueen(xPos, yPos, "white");
-            } else if (board[r][c] === -5) {
+            } else if (board[r][c] === -5 * col) {
                 drawQueen(xPos, yPos, "black");
-            } else if (board[r][c] === 6) {
+            } else if (board[r][c] === 6 * col) {
                 drawKing(xPos, yPos, "white");
-            } else if (board[r][c] === -6) {
+            } else if (board[r][c] === -6 * col) {
                 drawKing(xPos, yPos, "black");
             }
         }
