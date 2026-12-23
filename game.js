@@ -197,8 +197,6 @@ function pawnClicking(x, y) {
     }
     return;
 }
-// !leavesKingInCheck(y, x, new y, new x)
-// drawHollowRect(x * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
 function rookClicking(x, y) {
     if (moveIndex !== history.length - 1) return;
     // down
@@ -275,7 +273,7 @@ function knightClicking(x, y) {
             ctx.fill();
         }
     } else if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] < 0 && !leavesKingInCheck(y, x, y - 2, x - 1)) {
-        drawHollowRect((x - 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgb(0, 0, 0, 0.4)");
+        drawHollowRect((x - 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // right
@@ -365,11 +363,18 @@ function knightClicking(x, y) {
         drawHollowRect((x - 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
 }
+// !leavesKingInCheck(y, x, new y, new x)
+// drawHollowRect(x * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
 function bishopClicking(x, y) {
     if (moveIndex !== history.length - 1) return;
     // up right
     for (let i = 1; i < board.length; i++) {
-        if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) break;
+        if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) {
+            if (x + i < 8 && y - i >= 0 && board[y - i][x + i] < 0 && !leavesKingInCheck(y, x, y - i, x + i)) {
+                drawHollowRect((x + i) * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y - i, x + i)) {
             ctx.beginPath();
             ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -379,7 +384,12 @@ function bishopClicking(x, y) {
     }
     // up left
     for (let i = 1; i < board.length; i++) {
-        if (x - i < 0 || y - i < 0 || board[y - i][x - i] !== 0) break;
+        if (x - i < 0 || y - i < 0 || board[y - i][x - i] !== 0) {
+            if (x - i >= 0 && y - i >= 0 && board[y - i][x - i] < 0 && !leavesKingInCheck(y, x, y - i, x - i)) {
+                drawHollowRect((x - i) * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y - i, x - i)) {
             ctx.beginPath();
             ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -389,7 +399,12 @@ function bishopClicking(x, y) {
     }
     // down right
     for (let i = 1; i < board.length; i++) {
-        if (x + i >= 8 || y + i >= 8 || board[y + i][x + i] !== 0) break;
+        if (x + i >= 8 || y + i >= 8 || board[y + i][x + i] !== 0) {
+            if (x + i < 8 && y + i < 8 && board[y + i][x + i] < 0 && !leavesKingInCheck(y, x, y + i, x + i)) {
+                drawHollowRect((x + i) * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y + i, x + i)) {
             ctx.beginPath();
             ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -399,7 +414,12 @@ function bishopClicking(x, y) {
     }
     // down left
     for (let i = 1; i < board.length; i++) {
-        if (x - i < 0 || y + i >= 8 || board[y + i][x - i] !== 0) break;
+        if (x - i < 0 || y + i >= 8 || board[y + i][x - i] !== 0) {
+            if (x - i >= 0 && y + i < 8 && board[y + i][x - i] < 0 && !leavesKingInCheck(y, x, y + i, x - i)) {
+                drawHollowRect((x - i) * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y + i, x - i)) {
             ctx.beginPath();
             ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
