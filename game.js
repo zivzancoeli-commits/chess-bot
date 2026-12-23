@@ -664,6 +664,7 @@ function pawnMove(r, c) {
     clicksToFalse();
     return;
 }
+// let boardCopy = structuredClone(board);
 function rookMove(r, c) {
     let boardCopy = structuredClone(board);
     let con = true;
@@ -789,45 +790,48 @@ function rookMove(r, c) {
     return;
 }
 function knightMove(r, c) {
+    let boardCopy = structuredClone(board);
     if (r === pieceY - 2 && c === pieceX - 1) {
         // up
         // left
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY - 2 && c === pieceX + 1) {
         // right
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY + 2 && c === pieceX - 1) {
         // down
         // left
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY + 2 && c === pieceX + 1) {
         // right
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY - 1 && c === pieceX + 2) {
         // right
         // up
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY + 1 && c === pieceX + 2) {
         // down
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY - 1 && c === pieceX - 2) {
         // left
         // up
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else if (r === pieceY + 1 && c === pieceX - 2) {
         // down
-        if (board[r][c] > 0) return;
-        board[r][c] = 3;
+        if (boardCopy[r][c] > 0) return;
+        boardCopy[r][c] = 3;
     } else return;
     
-    board[pieceY][pieceX] = 0;
+    boardCopy[pieceY][pieceX] = 0;
+    if (checkCheck(1, boardCopy)) return;
+    board = boardCopy;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
