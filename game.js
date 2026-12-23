@@ -910,24 +910,26 @@ function kingMove(r, c) {
     return;
 }
 
-function checkCheck() {
+// 1 = white
+// -1 = blac
+function checkCheck(col) {
     let kingR = -1;
     let kingC = -1;
-    let blackR = -1;
-    let blackC = -1;
+    let otherR = -1;
+    let otherC = -1;
     for (let r = 0; r < board.length; r++) {
         for (let c = 0; c < board[r].length; c++) {
-            if (board[r][c] === 6) {
+            if (board[r][c] === col * 6) {
                 kingR = r;
                 kingC = c;
             }
-            if (board[r][c] === -6) {
-                blackR = r;
-                blackC = c;
+            if (board[r][c] === col * -6) {
+                otherR = r;
+                otherC = c;
             }
         }
     }
-    if (kingR - blackR >= -1 && kingR - blackR <= 1 && kingC - blackC >= -1 && kingC - blackC <= 1) {
+    if (kingR - otherR >= -1 && kingR - otherR <= 1 && kingC - otherC >= -1 && kingC - otherC <= 1) {
         return true
     }
     // rook/queen
@@ -935,28 +937,28 @@ function checkCheck() {
     for (let i = 1; i < board.length; i++) {
         r = kingR - i;
         if (r >= 8 || r < 0) break;
-        if (board[r][kingC] === -2 || board[r][kingC] === -5) return true
+        if (board[r][kingC] === col * -2 || board[r][kingC] === col *-5) return true
         if (board[r][kingC] !== 0) break;
     }
     // down
     for (let i = 1; i < board.length; i++) {
         r = kingR + i;
         if (r >= 8 || r < 0) break;
-        if (board[r][kingC] === -2 || board[r][kingC] === -5) return true
+        if (board[r][kingC] === col * -2 || board[r][kingC] === col * -5) return true
         if (board[r][kingC] !== 0) break;
     }
     // left
     for (let i = 1; i < board.length; i++) {
         c = kingC - i;
         if (c >= 8 || c < 0) break;
-        if (board[kingR][c] === -2 || board[kingR][c] === -5) return true
+        if (board[kingR][c] === col * -2 || board[kingR][c] === col * -5) return true
         if (board[kingR][c] !== 0) break;
     }
     // right
     for (let i = 1; i < board.length; i++) {
         c = kingC + i;
         if (c >= 8 || c < 0) break;
-        if (board[kingR][c] === -2 || board[kingR][c] === -5) return true
+        if (board[kingR][c] === col * -2 || board[kingR][c] === col * -5) return true
         if (board[kingR][c] !== 0) break;
     }
     
@@ -966,7 +968,7 @@ function checkCheck() {
         r = kingR + i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
         if (board[r][c] !== 0) break;
     }
     // down-left
@@ -974,7 +976,7 @@ function checkCheck() {
         r = kingR - i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
         if (board[r][c] !== 0) break;
     }
     // up-right
@@ -982,7 +984,7 @@ function checkCheck() {
         r = kingR - i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
         if (board[r][c] !== 0) break;
     }
     // up-left
@@ -990,9 +992,14 @@ function checkCheck() {
         r = kingR + i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (board[r][c] === -4 || board[r][c] === -5) return true
+        if (board[r][c] === col * -4 || board[r][c] === col * -5) return true
         if (board[r][c] !== 0) break;
     }
+
+    // knight checks
+    if (board[kingR - 2]?.[kingC - 1] === col * -3 || board[kingR - 2]?.[kingC + 1] === col * -3 || board[kingR - 1]?.[kingC + 2] === col * -3 || board[kingR + 1]?.[kingC + 2] === col * -3 || board[kingR + 2]?.[kingC + 1] === col * -3 || board[kingR + 2]?.[kingC - 1] === col * -3 || board[kingR + 1]?.[kingC - 2] === col * -3 || board[kingR - 1]?.[kingC - 2] === col * -3) return true;
+    //pawn checks
+    if (board[kingR - col * 1]?.[kingC + 1] === col * -1 || board[kingR - col * 1]?.[kingC - 1] === col * -1) return true;
     return false;
 }
 
