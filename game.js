@@ -198,6 +198,7 @@ function pawnClicking(x, y) {
     return;
 }
 // !leavesKingInCheck(y, x, new y, new x)
+// drawHollowRect(x * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
 function rookClicking(x, y) {
     if (moveIndex !== history.length - 1) return;
     // down
@@ -273,6 +274,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] < 0 && !leavesKingInCheck(y, x, y - 2, x - 1)) {
+        drawHollowRect((x - 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgb(0, 0, 0, 0.4)");
     }
     
     // right
@@ -283,6 +286,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] < 0 && !leavesKingInCheck(y, x, y - 2, x + 1)) {
+        drawHollowRect((x + 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // down
@@ -294,6 +299,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y + 2 < 8 && x - 1 >= 0 && board[y + 2][x - 1] < 0 && !leavesKingInCheck(y, x, y + 2, x - 1)) {
+        drawHollowRect((x - 1) * tileSize + boardX, (y + 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // right
@@ -304,6 +311,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y + 2 < 8 && x + 1 < 8 && board[y + 2][x + 1] < 0 && !leavesKingInCheck(y, x, y + 2, x + 1)) {
+        drawHollowRect((x + 1) * tileSize + boardX, (y + 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // right
@@ -315,6 +324,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y - 1 >= 0 && x + 2 < 8 && board[y - 1][x + 2] < 0 && !leavesKingInCheck(y, x, y - 1, x + 2)) {
+        drawHollowRect((x + 2) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // down
@@ -325,6 +336,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y + 1 < 8 && x + 2 < 8 && board[y + 1][x + 2] < 0 && !leavesKingInCheck(y, x, y + 1, x + 2)) {
+        drawHollowRect((x + 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // left
@@ -336,6 +349,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y - 1 >= 0 && x - 2 >= 0 && board[y - 1][x - 2] < 0 && !leavesKingInCheck(y, x, y - 1, x - 2)) {
+        drawHollowRect((x - 2) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     
     // down
@@ -346,6 +361,8 @@ function knightClicking(x, y) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
+    } else if (y + 1 < 8 && x - 2 >= 0 && board[y + 1][x - 2] < 0 && !leavesKingInCheck(y, x, y + 1, x - 2)) {
+        drawHollowRect((x - 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
 }
 function bishopClicking(x, y) {
