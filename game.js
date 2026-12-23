@@ -3,11 +3,11 @@ const ctx = canvas.getContext("2d");
 let board = [
     [-2, -3, -4, -5, -6, -4, -3, -2],
     [-1, -1, -1, -1, -1, -1, -1, -1],
+    [0, 0, 0, 0, -2, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 2],
+    [1, 1, 1, 1, 0, 1, 1, 1],
     [2, 3, 4, 5, 6, 4, 3, 2]
 ];
 
@@ -20,6 +20,8 @@ let botThinking = false;
 let turn = 1;
 let promote = false;
 let num = 0;
+let history = [structuredClone(board)];
+let moveIndex = 0;
 // Ignore it. It doesn't do much
 let col = 1;
 // 1 = white -1 = black
@@ -171,14 +173,14 @@ function drawKing(x, y, color) {
 // take pieces missing
 function pawnClicking(x, y) {
     if (y === 0) return;
-    if (board[y - 1][x] === 0) {
+    if (board[y - 1][x] === 0 && !leavesKingInCheck(y, x, y - 1, x)) {
         ctx.beginPath();
         ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
     if (y === 1) return;
-    if (y === 6 && board[y - 1][x] === 0 && board[y - 2][x] === 0) {
+    if (y === 6 && board[y - 1][x] === 0 && board[y - 2][x] === 0 && !leavesKingInCheck(y, x, y - 2, x)) {
         ctx.beginPath();
         ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
@@ -186,38 +188,47 @@ function pawnClicking(x, y) {
     }
     return;
 }
+// !leavesKingInCheck(y, x, new y, new x)
 function rookClicking(x, y) {
     // down
     for (let i = 1; i < board.length; i++) {
         if (y + i >= 8 || board[y + i][x] !== 0) break;
-        ctx.beginPath();
-        ctx.arc(x * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + i, x)) {
+            ctx.beginPath();
+            ctx.arc(x * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     // up
     for (let i = 1; i < board.length; i++) {
         if (y - i < 0 || board[y - i][x] !== 0) break;
-        ctx.beginPath();
-        ctx.arc(x * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - i, x)) {
+            ctx.beginPath();
+            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     // right
     for (let i = 1; i < board[0].length; i++) {
         if (x + i >= 8 || board[y][x + i] !== 0) break;
-        ctx.beginPath();
-        ctx.arc((x + i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y, x + i)) {
+            ctx.beginPath();
+            ctx.arc((x + i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     // left
     for (let i = 1; i < board[0].length; i++) {
         if (x - i < 0 || board[y][x - i] !== 0) break;
-        ctx.beginPath();
-        ctx.arc((x - i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y, x - i)) {
+            ctx.beginPath();
+            ctx.arc((x - i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     return;
 }
@@ -368,6 +379,8 @@ function pawnMove(r, c) {
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
+    history.push(structuredClone(board));
+    moveIndex = history.length - 1;
     pieceX = -1;
     pieceY = -1;
     if (r !== 0) {
@@ -376,7 +389,6 @@ function pawnMove(r, c) {
     clicksToFalse();
     return;
 }
-// let boardCopy = structuredClone(board);
 function rookMove(r, c) {
     let boardCopy = structuredClone(board);
     let con = true;
@@ -495,6 +507,8 @@ function rookMove(r, c) {
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
+    history.push(structuredClone(board));
+    moveIndex = history.length - 1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -544,6 +558,8 @@ function knightMove(r, c) {
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
+    history.push(structuredClone(board));
+    moveIndex = history.length - 1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -612,6 +628,8 @@ function bishopMove(r, c) {
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
+    history.push(structuredClone(board));
+    moveIndex = history.length - 1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -626,10 +644,15 @@ function queenMove(r, c) {
     }
 }
 function kingMove(r, c) {
+    let boardCopy = structuredClone(board);
     if (pieceY - r >= -1 && pieceY - r <= 1 && pieceX - c >= -1 && pieceX - c <= 1) {
-        board[r][c] = 6;
+        boardCopy[r][c] = 6;
     } else return;
-    board[pieceY][pieceX] = 0;
+    boardCopy[pieceY][pieceX] = 0;
+    if (checkCheck(1, boardCopy)) return;
+    board = boardCopy;
+    history.push(structuredClone(board));
+    moveIndex = history.length - 1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -682,7 +705,7 @@ function checkCheck(col, checkBoard) {
         if (checkBoard[kingR][c] !== 0) break;
     }
     // right
-    for (let i = 1; i < board.length; i++) {
+    for (let i = 1; i < checkBoard.length; i++) {
         c = kingC + i;
         if (c >= 8 || c < 0) break;
         if (checkBoard[kingR][c] === col * -2 || checkBoard[kingR][c] === col * -5) return true
@@ -730,7 +753,23 @@ function checkCheck(col, checkBoard) {
     return false;
 }
 
+function leavesKingInCheck(fromY, fromX, toY, toX) {
+    let boardCopy = structuredClone(board);
+    boardCopy[toY][toX] = boardCopy[fromY][fromX];
+    boardCopy[fromY][fromX] = 0;
+    return checkCheck(1, boardCopy);
+}
 
+
+window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" && moveIndex > 0) {
+        moveIndex--;
+        clicksToFalse();
+    } else if (e.key === "ArrowRight" && moveIndex < history.length - 1) {
+        moveIndex++;
+        clicksToFalse();
+    }
+});
 
 canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
@@ -742,6 +781,7 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("click", () => {
+    if (moveIndex !== history.length - 1) return;
     if (turn === 1 || turn === 2) {
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board[0].length; c++) {
@@ -752,18 +792,25 @@ canvas.addEventListener("click", () => {
                                 if (c === i) {
                                     if (r === 0) {
                                         board[0][i] = 5;
+                                        history[history.length - 1] = structuredClone(board);
                                         turn = 2;
                                     } else if (r === 1) {
                                         board[0][i] = 3;
+                                        history[history.length - 1] = structuredClone(board);
                                         turn = 2;
                                     } else if (r === 2) {
                                         board[0][i] = 2;
+                                        history[history.length - 1] = structuredClone(board);
                                         turn = 2;
                                     } else if (r === 3) {
                                         board[0][i] = 4;
+                                        history[history.length - 1] = structuredClone(board);
                                         turn = 2;
                                     } else if (r === 4) {
-                                        // back one move (IDK how that's a problem for later)
+                                        history.pop();
+                                        moveIndex = history.length - 1;
+                                        board = structuredClone(history[moveIndex]);
+                                        promote = false;
                                     } else {
                                         return
                                     }
@@ -843,33 +890,33 @@ function gameLoop() {
     }
     
     //drawPieces
-    for (let r = 0; r < board.length; r++) {
-        for (let c = 0; c < board[0].length; c++) {
+    for (let r = 0; r < history[moveIndex].length; r++) {
+        for (let c = 0; c < history[moveIndex][0].length; c++) {
             let xPos = c * tileSize + boardX;
             let yPos = r * tileSize;
-            if (board[r][c] === 1 * col) {
+            if (history[moveIndex][r][c] === 1 * col) {
                 drawPawn(xPos, yPos, "white");
-            } else if (board[r][c] === -1 * col) {
+            } else if (history[moveIndex][r][c] === -1 * col) {
                 drawPawn(xPos, yPos, "black");
-            } else if (board[r][c] === 2 * col) {
+            } else if (history[moveIndex][r][c] === 2 * col) {
                 drawRook(xPos, yPos, "white");
-            } else if (board[r][c] === -2 * col) {
+            } else if (history[moveIndex][r][c] === -2 * col) {
                 drawRook(xPos, yPos, "black");
-            } else if (board[r][c] === 3 * col) {
+            } else if (history[moveIndex][r][c] === 3 * col) {
                 drawKnight(xPos, yPos, "white")
-            } else if (board[r][c] === - 3 * col) {
+            } else if (history[moveIndex][r][c] === - 3 * col) {
                 drawKnight(xPos, yPos, "black");
-            } else if (board[r][c] === 4 * col) {
+            } else if (history[moveIndex][r][c] === 4 * col) {
                 drawBishop(xPos, yPos, "white");
-            } else if (board[r][c] === -4 * col) {
+            } else if (history[moveIndex][r][c] === -4 * col) {
                 drawBishop(xPos, yPos, "black");
-            } else if (board[r][c] === 5 * col) {
+            } else if (history[moveIndex][r][c] === 5 * col) {
                 drawQueen(xPos, yPos, "white");
-            } else if (board[r][c] === -5 * col) {
+            } else if (history[moveIndex][r][c] === -5 * col) {
                 drawQueen(xPos, yPos, "black");
-            } else if (board[r][c] === 6 * col) {
+            } else if (history[moveIndex][r][c] === 6 * col) {
                 drawKing(xPos, yPos, "white");
-            } else if (board[r][c] === -6 * col) {
+            } else if (history[moveIndex][r][c] === -6 * col) {
                 drawKing(xPos, yPos, "black");
             }
         }
