@@ -363,8 +363,6 @@ function knightClicking(x, y) {
         drawHollowRect((x - 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
 }
-// !leavesKingInCheck(y, x, new y, new x)
-// drawHollowRect(x * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
 function bishopClicking(x, y) {
     if (moveIndex !== history.length - 1) return;
     // up right
@@ -428,6 +426,7 @@ function bishopClicking(x, y) {
         }
     }
 }
+// drawHollowRect(x * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
 function queenClicking(x, y) {
     rookClicking(x, y);
     bishopClicking(x, y);
@@ -444,6 +443,8 @@ function kingClicking(x, y) {
                     ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
                     ctx.fill();
                 }
+            } else if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] < 0 && !leavesKingInCheck(y, x, y + r, x + c)) {
+                drawHollowRect((x + c) * tileSize + boardX, (y + r) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
             }
         }
     }
@@ -775,7 +776,7 @@ function checkCheck(col, checkBoard) {
             }
         }
     }
-    if (kingR - otherR >= -1 && kingR - otherR <= 1 && kingC - otherC >= -1 && kingC - otherC <= 1) {
+    if (otherR !== -1 && kingR - otherR >= -1 && kingR - otherR <= 1 && kingC - otherC >= -1 && kingC - otherC <= 1) {
         return true
     }
     // rook/queen
