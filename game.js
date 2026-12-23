@@ -170,16 +170,25 @@ function drawKing(x, y, color) {
     }
 }
 
-// take pieces missing
+// if (moveIndex !== history.length - 1) return;
 function pawnClicking(x, y) {
-    if (y === 0) return;
+    if (y === 0 || moveIndex !== history.length - 1) return;
     if (board[y - 1][x] === 0 && !leavesKingInCheck(y, x, y - 1, x)) {
         ctx.beginPath();
         ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
-    if (y === 1) return;
+    if (board[y - 1][x + 1] < 0) {
+        if (!leavesKingInCheck(y, x, y - 1, x + 1)) {
+            drawHollowRect((x + 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
+        }
+    }
+    if (board[y - 1][x - 1] < 0) {
+        if (!leavesKingInCheck(y, x, y - 1, x - 1)) {
+            drawHollowRect((x - 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
+        }
+    }
     if (y === 6 && board[y - 1][x] === 0 && board[y - 2][x] === 0 && !leavesKingInCheck(y, x, y - 2, x)) {
         ctx.beginPath();
         ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -190,9 +199,15 @@ function pawnClicking(x, y) {
 }
 // !leavesKingInCheck(y, x, new y, new x)
 function rookClicking(x, y) {
+    if (moveIndex !== history.length - 1) return;
     // down
     for (let i = 1; i < board.length; i++) {
-        if (y + i >= 8 || board[y + i][x] !== 0) break;
+        if (y + i >= 8 || board[y + i][x] !== 0) {
+            if (y + i < 8 && y + i > 0 && board[y + i][x] < 0 && !leavesKingInCheck(y, x, y + i, x)) {
+                drawHollowRect(x * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y + i, x)) {
             ctx.beginPath();
             ctx.arc(x * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -202,7 +217,12 @@ function rookClicking(x, y) {
     }
     // up
     for (let i = 1; i < board.length; i++) {
-        if (y - i < 0 || board[y - i][x] !== 0) break;
+        if (y - i < 0 || board[y - i][x] !== 0) {
+            if (y - i >= 0 && y - i < 8 && board[y - i][x] < 0 && !leavesKingInCheck(y, x, y - i, x)) {
+                drawHollowRect(x * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y - i, x)) {
             ctx.beginPath();
             ctx.arc(x * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -212,7 +232,12 @@ function rookClicking(x, y) {
     }
     // right
     for (let i = 1; i < board[0].length; i++) {
-        if (x + i >= 8 || board[y][x + i] !== 0) break;
+        if (x + i >= 8 || board[y][x + i] !== 0) {
+            if (x + i < 8 && x + i >= 0 && board[y][x + i] < 0) {
+                drawHollowRect((x + i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.5)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y, x + i)) {
             ctx.beginPath();
             ctx.arc((x + i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -222,7 +247,12 @@ function rookClicking(x, y) {
     }
     // left
     for (let i = 1; i < board[0].length; i++) {
-        if (x - i < 0 || board[y][x - i] !== 0) break;
+        if (x - i < 0 || board[y][x - i] !== 0) {
+            if (x - i >= 0 && x - i < 8 && board[y][x - i] < 0 && !leavesKingInCheck(y, x, y, x - i)) {
+                drawHollowRect((x - i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.6)");
+            }
+            break;
+        }
         if (!leavesKingInCheck(y, x, y, x - i)) {
             ctx.beginPath();
             ctx.arc((x - i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
@@ -233,6 +263,7 @@ function rookClicking(x, y) {
     return;
 }
 function knightClicking(x, y) {
+    if (moveIndex !== history.length - 1) return;
     // up
     // left
     if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] === 0) {
@@ -318,6 +349,7 @@ function knightClicking(x, y) {
     }
 }
 function bishopClicking(x, y) {
+    if (moveIndex !== history.length - 1) return;
     // up right
     for (let i = 1; i < board.length; i++) {
         if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) break;
@@ -365,6 +397,7 @@ function queenClicking(x, y) {
     return;
 }
 function kingClicking(x, y) {
+    if (moveIndex !== history.length - 1) return;
     for (let r = -1; r < 2; r++) {
         for (let c = -1; c < 2; c++) {
             if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] === 0) {
@@ -801,6 +834,10 @@ window.addEventListener("keydown", (e) => {
     } else if (e.key === "ArrowRight" && moveIndex < history.length - 1) {
         moveIndex++;
         clicksToFalse();
+    } else if (e.key === "ArrowUp") {
+        moveIndex = 0;
+    } else if (e.key === "ArrowDown") {
+        moveIndex = history.length - 1;
     }
 });
 
