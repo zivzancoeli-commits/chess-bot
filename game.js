@@ -3,11 +3,11 @@ const ctx = canvas.getContext("2d");
 let board = [
     [-2, -3, -4, -5, -6, -4, -3, -2],
     [-1, -1, -1, -1, -1, -1, -1, -1],
-    [0, 0, 0, 0, -2, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 2],
-    [1, 1, 1, 1, 0, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1],
     [2, 3, 4, 5, 6, 4, 3, 2]
 ];
 
@@ -236,103 +236,127 @@ function knightClicking(x, y) {
     // up
     // left
     if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] === 0) {
-        ctx.beginPath();
-        ctx.arc((x - 0.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 2, x - 1)) {
+            ctx.beginPath();
+            ctx.arc((x - 0.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // right
     if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] === 0) {
-        ctx.beginPath();
-        ctx.arc((x + 1.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 2, x + 1)) {
+            ctx.beginPath();
+            ctx.arc((x + 1.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // down
     // left
     if (y + 2 < 8 && x - 1 >= 0 && board[y + 2][x - 1] === 0) {
-        ctx.beginPath();
-        ctx.arc((x - 0.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 2, x - 1)) {
+            ctx.beginPath();
+            ctx.arc((x - 0.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // right
     if (y + 2 < 8 && x + 1 < 8 && board[y + 2][x + 1] === 0) {
-        ctx.beginPath();
-        ctx.arc((x + 1.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 2, x + 1)) {
+            ctx.beginPath();
+            ctx.arc((x + 1.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // right
     // up
     if (y - 1 >= 0 && x + 2 < 8 && board[y - 1][x + 2] === 0) {
-        ctx.beginPath();
-        ctx.arc((x + 2.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 1, x + 2)) {
+            ctx.beginPath();
+            ctx.arc((x + 2.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // down
     if (y + 1 < 8 && x + 2 < 8 && board[y + 1][x + 2] === 0) {
-        ctx.beginPath();
-        ctx.arc((x + 2.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 1, x + 2)) {
+            ctx.beginPath();
+            ctx.arc((x + 2.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // left
     // up
     if (y - 1 >= 0 && x - 2 >= 0 && board[y - 1][x - 2] === 0) {
-        ctx.beginPath();
-        ctx.arc((x - 1.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 1, x - 2)) {
+            ctx.beginPath();
+            ctx.arc((x - 1.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     
     // down
     if (y + 1 < 8 && x - 2 >= 0 && board[y + 1][x - 2] === 0) {
-        ctx.beginPath();
-        ctx.arc((x - 1.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 1, x - 2)) {
+            ctx.beginPath();
+            ctx.arc((x - 1.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
 }
 function bishopClicking(x, y) {
     // up right
     for (let i = 1; i < board.length; i++) {
         if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) break;
-        ctx.beginPath();
-        ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - i, x + i)) {
+            ctx.beginPath();
+            ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     // up left
     for (let i = 1; i < board.length; i++) {
         if (x - i < 0 || y - i < 0 || board[y - i][x - i] !== 0) break;
-        ctx.beginPath();
-        ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y - i, x - i)) {
+            ctx.beginPath();
+            ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     // down right
     for (let i = 1; i < board.length; i++) {
         if (x + i >= 8 || y + i >= 8 || board[y + i][x + i] !== 0) break;
-        ctx.beginPath();
-        ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + i, x + i)) {
+            ctx.beginPath();
+            ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
     // down left
     for (let i = 1; i < board.length; i++) {
         if (x - i < 0 || y + i >= 8 || board[y + i][x - i] !== 0) break;
-        ctx.beginPath();
-        ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+        if (!leavesKingInCheck(y, x, y + i, x - i)) {
+            ctx.beginPath();
+            ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
     }
 }
 function queenClicking(x, y) {
@@ -344,10 +368,12 @@ function kingClicking(x, y) {
     for (let r = -1; r < 2; r++) {
         for (let c = -1; c < 2; c++) {
             if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] === 0) {
-                ctx.beginPath();
-                ctx.arc((x + c + 0.5) * tileSize + boardX, (y + r + 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-                ctx.fill();
+                if (!leavesKingInCheck(y, x, y + r, x + c)) {
+                    ctx.beginPath();
+                    ctx.arc((x + c + 0.5) * tileSize + boardX, (y + r + 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                    ctx.fill();
+                }
             }
         }
     }
@@ -760,6 +786,13 @@ function leavesKingInCheck(fromY, fromX, toY, toX) {
     return checkCheck(1, boardCopy);
 }
 
+function drawHollowRect(x, y, w, h, thickness, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, thickness);
+    ctx.fillRect(x, y + h - thickness, w, thickness);
+    ctx.fillRect(x, y + thickness, thickness, h - thickness * 2);
+    ctx.fillRect(x + w - thickness, y + thickness, thickness, h - thickness * 2);
+}
 
 window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" && moveIndex > 0) {
