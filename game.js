@@ -839,64 +839,67 @@ function knightMove(r, c) {
     return;
 }
 function bishopMove(r, c) {
+    let boardCopy = structuredClone(board);
     let moved = false;
     if (Math.abs(r - pieceY) === Math.abs(c - pieceX)) {
         // up right
         if (r < pieceY && c > pieceX) {
-            for (let i = 1; i < board.length; i++) {
-                if (pieceY - i === r && pieceX + i === c && board[pieceY - i][pieceX + i] <= 0) {
+            for (let i = 1; i < boardCopy.length; i++) {
+                if (pieceY - i === r && pieceX + i === c && boardCopy[pieceY - i][pieceX + i] <= 0) {
                     if (queenClick) {
-                        board[r][c] = 5
+                        boardCopy[r][c] = 5
                     } else {
-                        board[r][c] = 4;
+                        boardCopy[r][c] = 4;
                     }
                     moved = true;
                 }
-                if (board[pieceY - i][pieceX + i] !== 0) break;
+                if (boardCopy[pieceY - i][pieceX + i] !== 0) break;
             }
         // up left
         } else if (r < pieceY && c < pieceX) {
-            for (let i = 1; i < board.length; i++) {
-                if (pieceY - i === r && pieceX - i === c && board[pieceY - i][pieceX - i] <= 0) {
+            for (let i = 1; i < boardCopy.length; i++) {
+                if (pieceY - i === r && pieceX - i === c && boardCopy[pieceY - i][pieceX - i] <= 0) {
                     if (queenClick) {
-                        board[r][c] = 5
+                        boardCopy[r][c] = 5
                     } else {
-                        board[r][c] = 4;
+                        boardCopy[r][c] = 4;
                     }
                     moved = true;
                 }
-                if (board[pieceY - i][pieceX - i] !== 0) break;
+                if (boardCopy[pieceY - i][pieceX - i] !== 0) break;
             }
             // down right
         } else if (r > pieceY && c > pieceX) {
-            for (let i = 1; i < board.length; i++) {
-                if (pieceY + i === r && pieceX + i === c && board[pieceY + i][pieceX + i] <= 0) {
+            for (let i = 1; i < boardCopy.length; i++) {
+                if (pieceY + i === r && pieceX + i === c && boardCopy[pieceY + i][pieceX + i] <= 0) {
                     if (queenClick) {
-                        board[r][c] = 5
+                        boardCopy[r][c] = 5
                     } else {
-                        board[r][c] = 4;
+                        boardCopy[r][c] = 4;
                     }
                     moved = true;
                 }
-                if (board[pieceY + i][pieceX + i] !== 0) break;
+                if (boardCopy[pieceY + i][pieceX + i] !== 0) break;
             }
             // down left
         } else if (r > pieceY && pieceX > c) {
-            for (let i = 1; i < board.length; i++) {
-                if (pieceY + i === r && pieceX - i === c && board[pieceY + i][pieceX - i] <= 0) {
+            for (let i = 1; i < boardCopy.length; i++) {
+                if (pieceY + i === r && pieceX - i === c && boardCopy[pieceY + i][pieceX - i] <= 0) {
                     if (queenClick) {
-                        board[r][c] = 5
+                        boardCopy[r][c] = 5
                     } else {
-                        board[r][c] = 4;
+                        boardCopy[r][c] = 4;
                     }
                     moved = true;
                 }
-                if (board[pieceY + i][pieceX - i] !== 0) break;
+                if (boardCopy[pieceY + i][pieceX - i] !== 0) break;
             }
         }
     } else return;
     if (!moved) return;
-    board[pieceY][pieceX] = 0;
+    boardCopy[pieceY][pieceX] = 0;
+    if (checkCheck(1, boardCopy)) return;
+    board = boardCopy;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
