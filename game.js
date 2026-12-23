@@ -233,8 +233,8 @@ function rookClicking(x, y) {
     // right
     for (let i = 1; i < board[0].length; i++) {
         if (x + i >= 8 || board[y][x + i] !== 0) {
-            if (x + i < 8 && x + i >= 0 && board[y][x + i] < 0) {
-                drawHollowRect((x + i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.5)");
+            if (x + i < 8 && x + i >= 0 && board[y][x + i] < 0 && !leavesKingInCheck(y, x, y, x + i)) {
+                drawHollowRect((x + i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
             }
             break;
         }
@@ -249,7 +249,7 @@ function rookClicking(x, y) {
     for (let i = 1; i < board[0].length; i++) {
         if (x - i < 0 || board[y][x - i] !== 0) {
             if (x - i >= 0 && x - i < 8 && board[y][x - i] < 0 && !leavesKingInCheck(y, x, y, x - i)) {
-                drawHollowRect((x - i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.6)");
+                drawHollowRect((x - i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
             }
             break;
         }
