@@ -26,6 +26,14 @@ let moveIndex = 0;
 let col = 1;
 // 1 = white -1 = black
 
+// for castling
+let wKingCastle = true;
+let wRCastle = true;
+let wLCastle = true;
+let bKingCastle = true;
+let bRCastle = true;
+let bLCastle = true;
+
 let pawnClick = false;
 let rookClick = false;
 let knightClick = false;
@@ -448,6 +456,24 @@ function kingClicking(x, y) {
             }
         }
     }
+    if (wKingCastle && !checkCheck(1, board)) {
+        if (wRCastle && board[7][7] === 2 && board[y][x + 1] === 0 && board[y][x + 2] === 0) {
+            if (!leavesKingInCheck(y, x, y, x + 2) && !leavesKingInCheck(y, x, y, x + 1)) {
+                ctx.beginPath();
+                ctx.arc((x + 2) * tileSize + boardX + tileSize / 2 , y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
+        }
+        if (wLCastle && board[7][0] === 2 && board[y][x - 1] === 0 && board[y][x - 2] === 0 && board[y][x - 3] === 0) {
+            if (!leavesKingInCheck(y, x, y, x - 2) && !leavesKingInCheck(y, x, y, x - 1)) {
+                ctx.beginPath();
+                ctx.arc((x - 2) * tileSize + boardX + tileSize / 2 , y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
+        }
+    }
     return;
 }
 function clicksToFalse() {
@@ -603,6 +629,8 @@ function rookMove(r, c) {
     if (!moved) return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
+    if (pieceX === 0 && pieceY === 7) wLCastle = false;
+    if (pieceX === 7 && pieceY === 7) wRCastle = false;
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
@@ -744,12 +772,29 @@ function kingMove(r, c) {
     let boardCopy = structuredClone(board);
     if (pieceY - r >= -1 && pieceY - r <= 1 && pieceX - c >= -1 && pieceX - c <= 1) {
         boardCopy[r][c] = 6;
+    } else if (r === 7 && c === 2) {
+        if (wKingCastle && wLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && boardCopy[7][3] === 0 && !leavesKingInCheck(7, 4, 7, 3) && boardCopy[7][0] === 2) {
+            if (!checkCheck(1, boardCopy)) {
+                boardCopy[7][2] = 6;
+                boardCopy[7][3] = 2;
+                boardCopy[7][0] = 0;
+            } else return;
+        } else return;
+    } else if (r === 7 && c === 6) {
+        if (wKingCastle && wRCastle && boardCopy[7][5] === 0 && boardCopy[7][6] === 0 && !leavesKingInCheck(7, 4, 7, 5) && boardCopy[7][7] === 2) {
+            if (!checkCheck(1, boardCopy)) {
+                boardCopy[7][7] = 0;
+                boardCopy[7][5] = 2;
+                boardCopy[7][6] = 6;
+            } else return;
+        } else return;
     } else return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    wKingCastle = false;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
