@@ -18,6 +18,7 @@ let mouseX = -1;
 let mouseY = -1;
 let botThinking = false;
 let turn = 1;
+let winner = 0; // 0 no one, 1 white, -1 black, 2 tie
 let promote = false;
 let num = 0;
 let history = [structuredClone(board)];
@@ -25,6 +26,9 @@ let moveIndex = 0;
 // Ignore it. It doesn't do much
 let col = 1;
 // 1 = white -1 = black
+let possibleMoves = 0;
+
+
 
 // for castling
 let wKingCastle = true;
@@ -182,299 +186,422 @@ function drawKing(x, y, color) {
 }
 
 // if (moveIndex !== history.length - 1) return;
-function pawnClicking(x, y) {
-    if (y === 0 || moveIndex !== history.length - 1) return;
-    if (board[y - 1][x] === 0 && !leavesKingInCheck(y, x, y - 1, x)) {
-        ctx.beginPath();
-        ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+function pawnClicking(x, y, draw, colr) {
+    if (y === (colr === 1 ? 0 : 7) || moveIndex !== history.length - 1) return;
+    if (board[y - 1 * colr][x] === 0 && !leavesKingInCheck(y, x, y - 1 * colr, x, colr)) {
+        if (draw) {
+            ctx.beginPath();
+            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1 * colr) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
+        possibleMoves++;
     }
-    if ((board[y - 1][x + 1] < 0 && !leavesKingInCheck(y, x, y - 1, x + 1)) || (y - 1 === enPassantY && x + 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1, x + 1))) {
-        drawHollowRect((x + 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    if ((board[y - 1 * colr][x + 1] * colr < 0 && !leavesKingInCheck(y, x, y - 1 * colr, x + 1, colr)) || (y - 1 * colr === enPassantY && x + 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1 * colr, x + 1, colr))) {
+        if (draw) {
+            drawHollowRect((x + 1) * tileSize + boardX, (y - 1 * colr) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
+        possibleMoves++;
     }
-    if ((board[y - 1][x - 1] < 0 && !leavesKingInCheck(y, x, y - 1, x - 1)) || (y - 1 === enPassantY && x - 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1, x - 1))) {
-        drawHollowRect((x - 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    if ((board[y - 1 * colr][x - 1] * colr < 0 && !leavesKingInCheck(y, x, y - 1 * colr, x - 1, colr)) || (y - 1 * colr === enPassantY && x - 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1 * colr, x - 1, colr))) {
+        if (draw) {
+            drawHollowRect((x - 1) * tileSize + boardX, (y - 1 * colr) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
+        possibleMoves++;
     }
-    if (y === 6 && board[y - 1][x] === 0 && board[y - 2][x] === 0 && !leavesKingInCheck(y, x, y - 2, x)) {
-        ctx.beginPath();
-        ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-        ctx.fill();
+    if (y === (colr === 1 ? 6 : 1) && board[y - 1 * colr][x] === 0 && board[y - 2 * colr][x] === 0 && !leavesKingInCheck(y, x, y - 2 * colr, x, colr)) {
+        if (draw) {
+            ctx.beginPath();
+            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2 * colr) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+            ctx.fill();
+        }
+        possibleMoves++;
     }
     return;
 }
-function rookClicking(x, y) {
+
+function rookClicking(x, y, draw, colr) {
     if (moveIndex !== history.length - 1) return;
     // down
     for (let i = 1; i < board.length; i++) {
         if (y + i >= 8 || board[y + i][x] !== 0) {
-            if (y + i < 8 && y + i > 0 && board[y + i][x] < 0 && !leavesKingInCheck(y, x, y + i, x)) {
-                drawHollowRect(x * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (y + i < 8 && y + i > 0 && board[y + i][x] * colr < 0 && !leavesKingInCheck(y, x, y + i, x, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect(x * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y + i, x)) {
-            ctx.beginPath();
-            ctx.arc(x * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + i, x, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc(x * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     // up
     for (let i = 1; i < board.length; i++) {
         if (y - i < 0 || board[y - i][x] !== 0) {
-            if (y - i >= 0 && y - i < 8 && board[y - i][x] < 0 && !leavesKingInCheck(y, x, y - i, x)) {
-                drawHollowRect(x * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (y - i >= 0 && y - i < 8 && board[y - i][x] * colr < 0 && !leavesKingInCheck(y, x, y - i, x, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect(x * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y - i, x)) {
-            ctx.beginPath();
-            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y - i, x, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc(x * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     // right
     for (let i = 1; i < board[0].length; i++) {
         if (x + i >= 8 || board[y][x + i] !== 0) {
-            if (x + i < 8 && x + i >= 0 && board[y][x + i] < 0 && !leavesKingInCheck(y, x, y, x + i)) {
-                drawHollowRect((x + i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (x + i < 8 && x + i >= 0 && board[y][x + i] * colr < 0 && !leavesKingInCheck(y, x, y, x + i, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x + i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y, x + i)) {
-            ctx.beginPath();
-            ctx.arc((x + i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y, x + i, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     // left
     for (let i = 1; i < board[0].length; i++) {
         if (x - i < 0 || board[y][x - i] !== 0) {
-            if (x - i >= 0 && x - i < 8 && board[y][x - i] < 0 && !leavesKingInCheck(y, x, y, x - i)) {
-                drawHollowRect((x - i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (x - i >= 0 && x - i < 8 && board[y][x - i] * colr < 0 && !leavesKingInCheck(y, x, y, x - i, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x - i) * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y, x - i)) {
-            ctx.beginPath();
-            ctx.arc((x - i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y, x - i, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - i) * tileSize + tileSize / 2 + boardX, y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     return;
 }
-function knightClicking(x, y) {
+function knightClicking(x, y, draw, colr) {
     if (moveIndex !== history.length - 1) return;
     // up
     // left
     if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] === 0) {
-        if (!leavesKingInCheck(y, x, y - 2, x - 1)) {
-            ctx.beginPath();
-            ctx.arc((x - 0.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 2, x - 1, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - 0.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] < 0 && !leavesKingInCheck(y, x, y - 2, x - 1)) {
-        drawHollowRect((x - 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y - 2 >= 0 && x - 1 >= 0 && board[y - 2][x - 1] * colr < 0 && !leavesKingInCheck(y, x, y - 2, x - 1, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x - 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // right
-    if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] === 0) {
-        if (!leavesKingInCheck(y, x, y - 2, x + 1)) {
-            ctx.beginPath();
-            ctx.arc((x + 1.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+    if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] * colr === 0) {
+        if (!leavesKingInCheck(y, x, y - 2, x + 1, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + 1.5) * tileSize + boardX, (y - 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] < 0 && !leavesKingInCheck(y, x, y - 2, x + 1)) {
-        drawHollowRect((x + 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] * colr < 0 && !leavesKingInCheck(y, x, y - 2, x + 1, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x + 1) * tileSize + boardX, (y - 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // down
     // left
     if (y + 2 < 8 && x - 1 >= 0 && board[y + 2][x - 1] === 0) {
-        if (!leavesKingInCheck(y, x, y + 2, x - 1)) {
-            ctx.beginPath();
-            ctx.arc((x - 0.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 2, x - 1, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - 0.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y + 2 < 8 && x - 1 >= 0 && board[y + 2][x - 1] < 0 && !leavesKingInCheck(y, x, y + 2, x - 1)) {
-        drawHollowRect((x - 1) * tileSize + boardX, (y + 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y + 2 < 8 && x - 1 >= 0 && board[y + 2][x - 1] * colr < 0 && !leavesKingInCheck(y, x, y + 2, x - 1, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x - 1) * tileSize + boardX, (y + 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // right
     if (y + 2 < 8 && x + 1 < 8 && board[y + 2][x + 1] === 0) {
-        if (!leavesKingInCheck(y, x, y + 2, x + 1)) {
-            ctx.beginPath();
-            ctx.arc((x + 1.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 2, x + 1, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + 1.5) * tileSize + boardX, (y + 2.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y + 2 < 8 && x + 1 < 8 && board[y + 2][x + 1] < 0 && !leavesKingInCheck(y, x, y + 2, x + 1)) {
-        drawHollowRect((x + 1) * tileSize + boardX, (y + 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y + 2 < 8 && x + 1 < 8 && board[y + 2][x + 1] * colr < 0 && !leavesKingInCheck(y, x, y + 2, x + 1, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x + 1) * tileSize + boardX, (y + 2) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // right
     // up
     if (y - 1 >= 0 && x + 2 < 8 && board[y - 1][x + 2] === 0) {
-        if (!leavesKingInCheck(y, x, y - 1, x + 2)) {
-            ctx.beginPath();
-            ctx.arc((x + 2.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 1, x + 2, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + 2.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y - 1 >= 0 && x + 2 < 8 && board[y - 1][x + 2] < 0 && !leavesKingInCheck(y, x, y - 1, x + 2)) {
-        drawHollowRect((x + 2) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y - 1 >= 0 && x + 2 < 8 && board[y - 1][x + 2] * colr < 0 && !leavesKingInCheck(y, x, y - 1, x + 2, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x + 2) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // down
     if (y + 1 < 8 && x + 2 < 8 && board[y + 1][x + 2] === 0) {
-        if (!leavesKingInCheck(y, x, y + 1, x + 2)) {
-            ctx.beginPath();
-            ctx.arc((x + 2.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 1, x + 2, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + 2.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y + 1 < 8 && x + 2 < 8 && board[y + 1][x + 2] < 0 && !leavesKingInCheck(y, x, y + 1, x + 2)) {
-        drawHollowRect((x + 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y + 1 < 8 && x + 2 < 8 && board[y + 1][x + 2] * colr < 0 && !leavesKingInCheck(y, x, y + 1, x + 2, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x + 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // left
     // up
     if (y - 1 >= 0 && x - 2 >= 0 && board[y - 1][x - 2] === 0) {
-        if (!leavesKingInCheck(y, x, y - 1, x - 2)) {
-            ctx.beginPath();
-            ctx.arc((x - 1.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y - 1, x - 2, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - 1.5) * tileSize + boardX, (y - 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y - 1 >= 0 && x - 2 >= 0 && board[y - 1][x - 2] < 0 && !leavesKingInCheck(y, x, y - 1, x - 2)) {
-        drawHollowRect((x - 2) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y - 1 >= 0 && x - 2 >= 0 && board[y - 1][x - 2] * colr < 0 && !leavesKingInCheck(y, x, y - 1, x - 2, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x - 2) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
     
     // down
     if (y + 1 < 8 && x - 2 >= 0 && board[y + 1][x - 2] === 0) {
-        if (!leavesKingInCheck(y, x, y + 1, x - 2)) {
-            ctx.beginPath();
-            ctx.arc((x - 1.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + 1, x - 2, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - 1.5) * tileSize + boardX, (y + 1.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
-    } else if (y + 1 < 8 && x - 2 >= 0 && board[y + 1][x - 2] < 0 && !leavesKingInCheck(y, x, y + 1, x - 2)) {
-        drawHollowRect((x - 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+    } else if (y + 1 < 8 && x - 2 >= 0 && board[y + 1][x - 2] * colr < 0 && !leavesKingInCheck(y, x, y + 1, x - 2, colr)) {
+        possibleMoves++;
+        if (draw) {
+            drawHollowRect((x - 2) * tileSize + boardX, (y + 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+        }
     }
 }
-function bishopClicking(x, y) {
+function bishopClicking(x, y, draw, colr) {
     if (moveIndex !== history.length - 1) return;
     // up right
     for (let i = 1; i < board.length; i++) {
         if (x + i >= 8 || y - i < 0 || board[y - i][x + i] !== 0) {
-            if (x + i < 8 && y - i >= 0 && board[y - i][x + i] < 0 && !leavesKingInCheck(y, x, y - i, x + i)) {
-                drawHollowRect((x + i) * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (x + i < 8 && y - i >= 0 && board[y - i][x + i] * colr < 0 && !leavesKingInCheck(y, x, y - i, x + i, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x + i) * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y - i, x + i)) {
-            ctx.beginPath();
-            ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y - i, x + i, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     // up left
     for (let i = 1; i < board.length; i++) {
         if (x - i < 0 || y - i < 0 || board[y - i][x - i] !== 0) {
-            if (x - i >= 0 && y - i >= 0 && board[y - i][x - i] < 0 && !leavesKingInCheck(y, x, y - i, x - i)) {
-                drawHollowRect((x - i) * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (x - i >= 0 && y - i >= 0 && board[y - i][x - i] * colr < 0 && !leavesKingInCheck(y, x, y - i, x - i, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x - i) * tileSize + boardX, (y - i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y - i, x - i)) {
-            ctx.beginPath();
-            ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y - i, x - i, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y - i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     // down right
     for (let i = 1; i < board.length; i++) {
         if (x + i >= 8 || y + i >= 8 || board[y + i][x + i] !== 0) {
-            if (x + i < 8 && y + i < 8 && board[y + i][x + i] < 0 && !leavesKingInCheck(y, x, y + i, x + i)) {
-                drawHollowRect((x + i) * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (x + i < 8 && y + i < 8 && board[y + i][x + i] * colr < 0 && !leavesKingInCheck(y, x, y + i, x + i, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x + i) * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y + i, x + i)) {
-            ctx.beginPath();
-            ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + i, x + i, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x + i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
     // down left
     for (let i = 1; i < board.length; i++) {
         if (x - i < 0 || y + i >= 8 || board[y + i][x - i] !== 0) {
-            if (x - i >= 0 && y + i < 8 && board[y + i][x - i] < 0 && !leavesKingInCheck(y, x, y + i, x - i)) {
-                drawHollowRect((x - i) * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            if (x - i >= 0 && y + i < 8 && board[y + i][x - i] * colr < 0 && !leavesKingInCheck(y, x, y + i, x - i, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x - i) * tileSize + boardX, (y + i) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+                }
             }
             break;
         }
-        if (!leavesKingInCheck(y, x, y + i, x - i)) {
-            ctx.beginPath();
-            ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-            ctx.fill();
+        if (!leavesKingInCheck(y, x, y + i, x - i, colr)) {
+            possibleMoves++;
+            if (draw) {
+                ctx.beginPath();
+                ctx.arc((x - i) * tileSize + boardX + tileSize / 2, (y + i) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                ctx.fill();
+            }
         }
     }
 }
 // drawHollowRect(x * tileSize + boardX, y * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
-function queenClicking(x, y) {
-    rookClicking(x, y);
-    bishopClicking(x, y);
+function queenClicking(x, y, draw, colr) {
+    rookClicking(x, y, draw, colr);
+    bishopClicking(x, y, draw, colr);
     return;
 }
-function kingClicking(x, y) {
+function kingClicking(x, y, draw, colr) {
     if (moveIndex !== history.length - 1) return;
     for (let r = -1; r < 2; r++) {
         for (let c = -1; c < 2; c++) {
-            if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] === 0) {
-                if (!leavesKingInCheck(y, x, y + r, x + c)) {
-                    ctx.beginPath();
-                    ctx.arc((x + c + 0.5) * tileSize + boardX, (y + r + 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
-                    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-                    ctx.fill();
+            if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] * colr === 0) {
+                if (!leavesKingInCheck(y, x, y + r, x + c, colr)) {
+                    possibleMoves++;
+                    if (draw) {
+                        ctx.beginPath();
+                        ctx.arc((x + c + 0.5) * tileSize + boardX, (y + r + 0.5) * tileSize, tileSize / 6, 0, Math.PI * 2);
+                        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                        ctx.fill();
+                    }
                 }
-            } else if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] < 0 && !leavesKingInCheck(y, x, y + r, x + c)) {
-                drawHollowRect((x + c) * tileSize + boardX, (y + r) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
+            } else if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] * colr < 0 && !leavesKingInCheck(y, x, y + r, x + c, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    drawHollowRect((x + c) * tileSize + boardX, (y + r) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
+                }
             }
         }
     }
-    if (wKingCastle && !checkCheck(1, board)) {
+    if (colr === 1 && wKingCastle && !checkCheck(1, board)) {
         if (wRCastle && board[7][7] === 2 && board[y][x + 1] === 0 && board[y][x + 2] === 0) {
-            if (!leavesKingInCheck(y, x, y, x + 2) && !leavesKingInCheck(y, x, y, x + 1)) {
-                ctx.beginPath();
-                ctx.arc((x + 2) * tileSize + boardX + tileSize / 2 , y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-                ctx.fill();
+            if (!leavesKingInCheck(y, x, y, x + 2, colr) && !leavesKingInCheck(y, x, y, x + 1, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    ctx.beginPath();
+                    ctx.arc((x + 2) * tileSize + boardX + tileSize / 2 , y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                    ctx.fill();
+                }
             }
         }
         if (wLCastle && board[7][0] === 2 && board[y][x - 1] === 0 && board[y][x - 2] === 0 && board[y][x - 3] === 0) {
-            if (!leavesKingInCheck(y, x, y, x - 2) && !leavesKingInCheck(y, x, y, x - 1)) {
-                ctx.beginPath();
-                ctx.arc((x - 2) * tileSize + boardX + tileSize / 2 , y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-                ctx.fill();
+            if (!leavesKingInCheck(y, x, y, x - 2, colr) && !leavesKingInCheck(y, x, y, x - 1, colr)) {
+                possibleMoves++;
+                if (draw) {
+                    ctx.beginPath();
+                    ctx.arc((x - 2) * tileSize + boardX + tileSize / 2 , y * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                    ctx.fill();
+                }
             }
         }
     }
     return;
 }
+
+
 function clicksToFalse() {
     pawnClick = false;
     rookClick = false;
@@ -517,6 +644,7 @@ function pawnMove(r, c) {
     pieceY = -1;
     if (r !== 0) {
         turn = 2;
+        endMove();
     }
     clicksToFalse();
     return;
@@ -649,6 +777,7 @@ function rookMove(r, c) {
     pieceY = -1;
     turn = 2;
     clicksToFalse();
+    endMove();
     return;
 }
 function knightMove(r, c) {
@@ -702,6 +831,7 @@ function knightMove(r, c) {
     pieceY = -1;
     turn = 2;
     clicksToFalse();
+    endMove();
     return;
 }
 function bishopMove(r, c) {
@@ -774,6 +904,7 @@ function bishopMove(r, c) {
     pieceY = -1;
     turn = 2;
     clicksToFalse();
+    endMove();
     return;
 }
 function queenMove(r, c) {
@@ -788,7 +919,7 @@ function kingMove(r, c) {
     if (pieceY - r >= -1 && pieceY - r <= 1 && pieceX - c >= -1 && pieceX - c <= 1) {
         boardCopy[r][c] = 6;
     } else if (r === 7 && c === 2) {
-        if (wKingCastle && wLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && boardCopy[7][3] === 0 && !leavesKingInCheck(7, 4, 7, 3) && boardCopy[7][0] === 2) {
+        if (wKingCastle && wLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && boardCopy[7][3] === 0 && !leavesKingInCheck(7, 4, 7, 3, 1) && boardCopy[7][0] === 2) {
             if (!checkCheck(1, boardCopy)) {
                 boardCopy[7][2] = 6;
                 boardCopy[7][3] = 2;
@@ -796,7 +927,7 @@ function kingMove(r, c) {
             } else return;
         } else return;
     } else if (r === 7 && c === 6) {
-        if (wKingCastle && wRCastle && boardCopy[7][5] === 0 && boardCopy[7][6] === 0 && !leavesKingInCheck(7, 4, 7, 5) && boardCopy[7][7] === 2) {
+        if (wKingCastle && wRCastle && boardCopy[7][5] === 0 && boardCopy[7][6] === 0 && !leavesKingInCheck(7, 4, 7, 5, 1) && boardCopy[7][7] === 2) {
             if (!checkCheck(1, boardCopy)) {
                 boardCopy[7][7] = 0;
                 boardCopy[7][5] = 2;
@@ -816,6 +947,7 @@ function kingMove(r, c) {
     pieceY = -1;
     turn = 2;
     clicksToFalse();
+    endMove();
     return;
 }
 
@@ -912,19 +1044,19 @@ function checkCheck(col, checkBoard) {
     return false;
 }
 
-function leavesKingInCheck(fromY, fromX, toY, toX) {
+function leavesKingInCheck(fromY, fromX, toY, toX, colr) {
     let boardCopy = structuredClone(board);
     boardCopy[toY][toX] = boardCopy[fromY][fromX];
     boardCopy[fromY][fromX] = 0;
-    return checkCheck(1, boardCopy);
+    return checkCheck(colr, boardCopy);
 }
 
-function leavesKingInCheckEnPassant(fromY, fromX, toY, toX) {
+function leavesKingInCheckEnPassant(fromY, fromX, toY, toX, colr) {
     let boardCopy = structuredClone(board);
     boardCopy[toY][toX] = boardCopy[fromY][fromX];
     boardCopy[fromY][fromX] = 0;
     boardCopy[fromY][toX] = 0;
-    return checkCheck(1, boardCopy);
+    return checkCheck(colr, boardCopy);
 }
 
 function drawHollowRect(x, y, w, h, thickness, color) {
@@ -933,6 +1065,70 @@ function drawHollowRect(x, y, w, h, thickness, color) {
     ctx.fillRect(x, y + h - thickness, w, thickness);
     ctx.fillRect(x, y + thickness, thickness, h - thickness * 2);
     ctx.fillRect(x + w - thickness, y + thickness, thickness, h - thickness * 2);
+}
+
+
+// for white or whatever the player is, I guess for now
+function endMove() {
+    if (turn === 1 && checkForCheckmate(1)) {
+        winner = -1;
+    } else if (turn === 2 && checkForCheckmate(-1)) {
+        winner = 1;
+    } else if (turn === 1 && checkForDraw(1)) {
+        winner = 2;
+    } else if (turn === 2 && checkForDraw(-1)) {
+        winner = 2;
+    }
+}
+
+function checkForCheckmate(colr) {
+    if (!checkCheck(1 * colr, board)) return false;
+    possibleMoves = 0;
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[0].length; c++) {
+            if (board[r][c] === 1 * colr) {
+                pawnClicking(c, r, false, colr);
+            } else if (board[r][c] === 2 * colr) {
+                rookClicking(c, r, false, colr);
+            } else if (board[r][c] === 3 * colr) {
+                knightClicking(c, r, false, colr);
+            } else if (board[r][c] === 4 * colr) {
+                bishopClicking(c, r, false, colr);
+            } else if (board[r][c] === 5 * colr) {
+                queenClicking(c, r, false, colr);
+            } else if (board[r][c] === 6 * colr) {
+                kingClicking(c, r, false, colr)
+            }
+        }
+    }
+    if (possibleMoves === 0) {
+        return true;
+    } else return false;
+}
+
+function checkForDraw(colr) {
+    if (checkCheck(1 * colr, board)) return false;
+    possibleMoves = 0;
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[0].length; c++) {
+            if (board[r][c] === 1 * colr) {
+                pawnClicking(c, r, false, colr);
+            } else if (board[r][c] === 2 * colr) {
+                rookClicking(c, r, false, colr);
+            } else if (board[r][c] === 3 * colr) {
+                knightClicking(c, r, false, colr);
+            } else if (board[r][c] === 4 * colr) {
+                bishopClicking(c, r, false, colr);
+            } else if (board[r][c] === 5 * colr) {
+                queenClicking(c, r, false, colr);
+            } else if (board[r][c] === 6 * colr) {
+                kingClicking(c, r, false, colr)
+            }
+        }
+    }
+    if (possibleMoves === 0) {
+        return true;
+    } else return false;
 }
 
 
@@ -960,7 +1156,7 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("click", () => {
-    if (moveIndex !== history.length - 1) return;
+    if (moveIndex !== history.length - 1 || winner !== 0) return;
     if (turn === 1 || turn === 2) {
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board[0].length; c++) {
@@ -973,18 +1169,22 @@ canvas.addEventListener("click", () => {
                                         board[0][i] = 5;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        endMove();
                                     } else if (r === 1) {
                                         board[0][i] = 3;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        endMove();
                                     } else if (r === 2) {
                                         board[0][i] = 2;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        endMove();
                                     } else if (r === 3) {
                                         board[0][i] = 4;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        endMove();
                                     } else if (r === 4) {
                                         history.pop();
                                         moveIndex = history.length - 1;
@@ -1104,17 +1304,17 @@ function gameLoop() {
     // draw piece click
     if (pieceX !== -1 && pieceY !== -1) {
         if (pawnClick) {
-            pawnClicking(pieceX, pieceY);
+            pawnClicking(pieceX, pieceY, true, col);
         } else if (rookClick) {
-            rookClicking(pieceX, pieceY);
+            rookClicking(pieceX, pieceY, true, col);
         } else if (knightClick) {
-            knightClicking(pieceX, pieceY);
+            knightClicking(pieceX, pieceY, true, col);
         } else if (bishopClick) {
-            bishopClicking(pieceX, pieceY);
+            bishopClicking(pieceX, pieceY, true, col);
         } else if (queenClick) {
-            queenClicking(pieceX, pieceY);
+            queenClicking(pieceX, pieceY, true, col);
         } else if (kingClick) {
-            kingClicking(pieceX, pieceY);
+            kingClicking(pieceX, pieceY, true, col);
         }
     }
 
@@ -1167,6 +1367,17 @@ function gameLoop() {
     }
     if (num === 8) promote = false;
     num = 0;
+
+    ctx.fillStyle = "rgb(25, 130, 255)";
+    ctx.font = "110px sans-serif";
+    ctx.textAlign = "center";
+    if (winner === col) {
+        ctx.fillText("You won!", canvas.width / 2, canvas.height / 2);
+    } else if (winner === col * -1) {
+        ctx.fillText("You lost", canvas.width / 2, canvas.height / 2);
+    } else if (winner === 2) {
+        ctx.fillText("Tie", canvas.width / 2, canvas.height / 2);
+    }
 
     /*if (turn === 2 && winner === 0) {
            ctx.textAlign = "center";
