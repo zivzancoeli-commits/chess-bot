@@ -1078,6 +1078,8 @@ function endMove() {
         winner = 2;
     } else if (turn === 2 && checkForDraw(-1)) {
         winner = 2;
+    } else if (insufficientMaterial()) {
+        winner = 2;
     }
 }
 
@@ -1129,6 +1131,51 @@ function checkForDraw(colr) {
     if (possibleMoves === 0) {
         return true;
     } else return false;
+}
+
+function insufficientMaterial() {
+    let checks = 0;
+    let numOfKnights = 0;
+    let numOfWBishops = 0;
+    let numOfBBishops = 0;
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[r].length; c++) {
+            if (board[r][c] === 1 || board[r][c] === 2 || board[r][c] === 5) {
+                checks++;
+            } else if (board[r][c] === 3) {
+                numOfKnights++;
+            } else if (board[r][c] === 4) {
+                if (evenNumberCheck(r) && evenNumberCheck(c) || oddNumberCheck(r) && oddNumberCheck(c)) {
+                    numOfWBishops++;
+                } else {
+                    numOfBBishops++;
+                }
+            }
+        }
+    }
+    if (numOfKnights >= 2 || numOfKnights >= 1 && (numOfWBishops >= 1|| numOfBBishops >= 1) || numOfBBishops >= 1 && numOfWBishops >= 1) checks++;
+    if (checks >= 1) {
+        checks = 1;
+    }
+
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[r].length; c++) {
+            if (board[r][c] === -1 || board[r][c] === -2 || board[r][c] === -5) {
+                checks++;
+            } else if (board[r][c] === -3) {
+                numOfKnights++;
+            } else if (board[r][c] === -4) {
+                if (evenNumberCheck(r) && evenNumberCheck(c) || oddNumberCheck(r) && oddNumberCheck(c)) {
+                    numOfWBishops++;
+                } else {
+                    numOfBBishops++;
+                }
+            }
+        }
+    }
+    if (numOfKnights >= 2 || numOfKnights >= 1 && (numOfWBishops >= 1|| numOfBBishops >= 1) || numOfBBishops >= 1 && numOfWBishops >= 1) checks++;
+    if (checks >= 1) return false;
+    else return true;
 }
 
 
