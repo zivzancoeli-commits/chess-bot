@@ -34,6 +34,9 @@ let bKingCastle = true;
 let bRCastle = true;
 let bLCastle = true;
 
+let enPassantX = -1;
+let enPassantY = -1;
+
 let pawnClick = false;
 let rookClick = false;
 let knightClick = false;
@@ -187,15 +190,11 @@ function pawnClicking(x, y) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         ctx.fill();
     }
-    if (board[y - 1][x + 1] < 0) {
-        if (!leavesKingInCheck(y, x, y - 1, x + 1)) {
-            drawHollowRect((x + 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
-        }
+    if ((board[y - 1][x + 1] < 0 && !leavesKingInCheck(y, x, y - 1, x + 1)) || (y - 1 === enPassantY && x + 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1, x + 1))) {
+        drawHollowRect((x + 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
-    if (board[y - 1][x - 1] < 0) {
-        if (!leavesKingInCheck(y, x, y - 1, x - 1)) {
-            drawHollowRect((x - 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
-        }
+    if ((board[y - 1][x - 1] < 0 && !leavesKingInCheck(y, x, y - 1, x - 1)) || (y - 1 === enPassantY && x - 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1, x - 1))) {
+        drawHollowRect((x - 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
     }
     if (y === 6 && board[y - 1][x] === 0 && board[y - 2][x] === 0 && !leavesKingInCheck(y, x, y - 2, x)) {
         ctx.beginPath();
@@ -498,10 +497,20 @@ function pawnMove(r, c) {
         boardCopy[pieceY - 1][pieceX - 1] = 1;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX + 1] < 0 && c === pieceX + 1) {
         boardCopy[pieceY - 1][pieceX + 1] = 1;
+    } else if (r === pieceY - 1 && r === enPassantY && c === enPassantX && (c === pieceX - 1 || c === pieceX + 1)) {
+        boardCopy[enPassantY][enPassantX] = 1;
+        boardCopy[pieceY][c] = 0;
     } else return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
+    if (r === pieceY - 2) {
+        enPassantX = c;
+        enPassantY = 5
+    } else {
+        enPassantX = -1;
+        enPassantY = -1;
+    }
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
     pieceX = -1;
@@ -634,6 +643,8 @@ function rookMove(r, c) {
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    enPassantX = -1;
+    enPassantY = -1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -685,6 +696,8 @@ function knightMove(r, c) {
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    enPassantX = -1;
+    enPassantY = -1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -755,6 +768,8 @@ function bishopMove(r, c) {
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    enPassantX = -1;
+    enPassantY = -1;
     pieceX = -1;
     pieceY = -1;
     turn = 2;
@@ -794,6 +809,8 @@ function kingMove(r, c) {
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    enPassantX = -1;
+    enPassantY = -1;
     wKingCastle = false;
     pieceX = -1;
     pieceY = -1;
@@ -902,6 +919,14 @@ function leavesKingInCheck(fromY, fromX, toY, toX) {
     return checkCheck(1, boardCopy);
 }
 
+function leavesKingInCheckEnPassant(fromY, fromX, toY, toX) {
+    let boardCopy = structuredClone(board);
+    boardCopy[toY][toX] = boardCopy[fromY][fromX];
+    boardCopy[fromY][fromX] = 0;
+    boardCopy[fromY][toX] = 0;
+    return checkCheck(1, boardCopy);
+}
+
 function drawHollowRect(x, y, w, h, thickness, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, thickness);
@@ -909,6 +934,7 @@ function drawHollowRect(x, y, w, h, thickness, color) {
     ctx.fillRect(x, y + thickness, thickness, h - thickness * 2);
     ctx.fillRect(x + w - thickness, y + thickness, thickness, h - thickness * 2);
 }
+
 
 window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" && moveIndex > 0) {
