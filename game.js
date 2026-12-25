@@ -28,6 +28,8 @@ let col = 1;
 // 1 = white -1 = black
 let possibleMoves = 0;
 
+let moves = 0; // for 50 move rule that's really 100
+let preMoves = 0; // for 50 move rule that's really 100
 
 
 // for castling
@@ -615,18 +617,24 @@ function clicksToFalse() {
 
 function pawnMove(r, c) {
     let boardCopy = structuredClone(board);
+    preMoves = moves;
     if (r !== pieceY - 1 && r !== pieceY - 2) return;
     if (r === pieceY - 2 && pieceY === 6 && board[pieceY - 1][pieceX] === 0 && board[pieceY - 2][pieceX] === 0 && pieceX === c) {
         boardCopy[r][c] = 1;
+        preMoves = 0;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX] === 0 && pieceX === c) {
         boardCopy[pieceY - 1][pieceX] = 1;
+        preMoves = 0;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX - 1] < 0 && c === pieceX - 1) {
         boardCopy[pieceY - 1][pieceX - 1] = 1;
+        preMoves = 0;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX + 1] < 0 && c === pieceX + 1) {
         boardCopy[pieceY - 1][pieceX + 1] = 1;
+        preMoves = 0;
     } else if (r === pieceY - 1 && r === enPassantY && c === enPassantX && (c === pieceX - 1 || c === pieceX + 1)) {
         boardCopy[enPassantY][enPassantX] = 1;
         boardCopy[pieceY][c] = 0;
+        preMoves = 0;
     } else return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
@@ -643,6 +651,7 @@ function pawnMove(r, c) {
     pieceX = -1;
     pieceY = -1;
     if (r !== 0) {
+        moves = preMoves;
         turn = 2;
         endMove();
     }
@@ -650,6 +659,7 @@ function pawnMove(r, c) {
     return;
 }
 function rookMove(r, c) {
+    preMoves = moves;
     let boardCopy = structuredClone(board);
     let con = true;
     let moved = false;
@@ -666,6 +676,7 @@ function rookMove(r, c) {
                                 boardCopy[r][c] = 2;
                             }
                             moved = true;
+                            preMoves = 0;
                         }
                         con = false;
                     } else {
@@ -675,6 +686,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves++;
                             moved = true;
                             con = false;
                         }
@@ -691,6 +703,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves = 0;
                             moved = true;
                         }
                         con = false;
@@ -701,6 +714,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves++;
                             moved = true;
                             con = false;
                         }
@@ -719,6 +733,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves = 0;
                             moved = true;
                         }
                         con = false;
@@ -729,6 +744,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves++;
                             moved = true;
                             con = false;
                         }
@@ -745,6 +761,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves = 0;
                             moved = true;
                         }
                         con = false;
@@ -755,6 +772,7 @@ function rookMove(r, c) {
                             } else {
                                 boardCopy[r][c] = 2;
                             }
+                            preMoves++;
                             moved = true;
                             con = false;
                         }
@@ -771,6 +789,7 @@ function rookMove(r, c) {
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    moves = preMoves;
     enPassantX = -1;
     enPassantY = -1;
     pieceX = -1;
@@ -781,42 +800,67 @@ function rookMove(r, c) {
     return;
 }
 function knightMove(r, c) {
+    preMoves = moves;
     let boardCopy = structuredClone(board);
     if (r === pieceY - 2 && c === pieceX - 1) {
         // up
         // left
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY - 2 && c === pieceX + 1) {
         // right
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY + 2 && c === pieceX - 1) {
         // down
         // left
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY + 2 && c === pieceX + 1) {
         // right
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY - 1 && c === pieceX + 2) {
         // right
         // up
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY + 1 && c === pieceX + 2) {
         // down
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY - 1 && c === pieceX - 2) {
         // left
         // up
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else if (r === pieceY + 1 && c === pieceX - 2) {
         // down
         if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 3;
     } else return;
     
@@ -824,6 +868,7 @@ function knightMove(r, c) {
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
     history.push(structuredClone(board));
+    moves = preMoves;
     moveIndex = history.length - 1;
     enPassantX = -1;
     enPassantY = -1;
@@ -837,11 +882,15 @@ function knightMove(r, c) {
 function bishopMove(r, c) {
     let boardCopy = structuredClone(board);
     let moved = false;
+    preMoves = moves;
     if (Math.abs(r - pieceY) === Math.abs(c - pieceX)) {
         // up right
         if (r < pieceY && c > pieceX) {
             for (let i = 1; i < boardCopy.length; i++) {
                 if (pieceY - i === r && pieceX + i === c && boardCopy[pieceY - i][pieceX + i] <= 0) {
+                    if (boardCopy[r][c] === 0) {
+                        preMoves++;
+                    } else preMoves = 0;
                     if (queenClick) {
                         boardCopy[r][c] = 5
                     } else {
@@ -851,10 +900,13 @@ function bishopMove(r, c) {
                 }
                 if (boardCopy[pieceY - i][pieceX + i] !== 0) break;
             }
-        // up left
+            // up left
         } else if (r < pieceY && c < pieceX) {
             for (let i = 1; i < boardCopy.length; i++) {
                 if (pieceY - i === r && pieceX - i === c && boardCopy[pieceY - i][pieceX - i] <= 0) {
+                    if (boardCopy[r][c] === 0) {
+                        preMoves++;
+                    } else preMoves = 0;
                     if (queenClick) {
                         boardCopy[r][c] = 5
                     } else {
@@ -868,6 +920,9 @@ function bishopMove(r, c) {
         } else if (r > pieceY && c > pieceX) {
             for (let i = 1; i < boardCopy.length; i++) {
                 if (pieceY + i === r && pieceX + i === c && boardCopy[pieceY + i][pieceX + i] <= 0) {
+                    if (boardCopy[r][c] === 0) {
+                        preMoves++;
+                    } else preMoves = 0;
                     if (queenClick) {
                         boardCopy[r][c] = 5
                     } else {
@@ -881,6 +936,9 @@ function bishopMove(r, c) {
         } else if (r > pieceY && pieceX > c) {
             for (let i = 1; i < boardCopy.length; i++) {
                 if (pieceY + i === r && pieceX - i === c && boardCopy[pieceY + i][pieceX - i] <= 0) {
+                    if (boardCopy[r][c] === 0) {
+                        preMoves++;
+                    } else preMoves = 0;
                     if (queenClick) {
                         boardCopy[r][c] = 5
                     } else {
@@ -896,6 +954,7 @@ function bishopMove(r, c) {
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
+    moves = preMoves;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
     enPassantX = -1;
@@ -916,7 +975,11 @@ function queenMove(r, c) {
 }
 function kingMove(r, c) {
     let boardCopy = structuredClone(board);
+    preMoves = moves;
     if (pieceY - r >= -1 && pieceY - r <= 1 && pieceX - c >= -1 && pieceX - c <= 1) {
+        if (boardCopy[r][c] === 0) {
+            preMoves++;
+        } else preMoves = 0;
         boardCopy[r][c] = 6;
     } else if (r === 7 && c === 2) {
         if (wKingCastle && wLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && boardCopy[7][3] === 0 && !leavesKingInCheck(7, 4, 7, 3, 1) && boardCopy[7][0] === 2) {
@@ -924,6 +987,7 @@ function kingMove(r, c) {
                 boardCopy[7][2] = 6;
                 boardCopy[7][3] = 2;
                 boardCopy[7][0] = 0;
+                preMoves++;
             } else return;
         } else return;
     } else if (r === 7 && c === 6) {
@@ -932,6 +996,7 @@ function kingMove(r, c) {
                 boardCopy[7][7] = 0;
                 boardCopy[7][5] = 2;
                 boardCopy[7][6] = 6;
+                preMoves++;
             } else return;
         } else return;
     } else return;
@@ -939,6 +1004,7 @@ function kingMove(r, c) {
     if (checkCheck(1, boardCopy)) return;
     board = boardCopy;
     history.push(structuredClone(board));
+    moves = preMoves;
     moveIndex = history.length - 1;
     enPassantX = -1;
     enPassantY = -1;
@@ -1074,6 +1140,8 @@ function endMove() {
         winner = -1;
     } else if (turn === 2 && checkForCheckmate(-1)) {
         winner = 1;
+    } else if (moves >= 100) {
+            winner = 2;
     } else if (turn === 1 && checkForDraw(1)) {
         winner = 2;
     } else if (turn === 2 && checkForDraw(-1)) {
@@ -1216,21 +1284,25 @@ canvas.addEventListener("click", () => {
                                         board[0][i] = 5;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        moves = 0;
                                         endMove();
                                     } else if (r === 1) {
                                         board[0][i] = 3;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        moves = 0;
                                         endMove();
                                     } else if (r === 2) {
                                         board[0][i] = 2;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        moves = 0;
                                         endMove();
                                     } else if (r === 3) {
                                         board[0][i] = 4;
                                         history[history.length - 1] = structuredClone(board);
                                         turn = 2;
+                                        moves = 0;
                                         endMove();
                                     } else if (r === 4) {
                                         history.pop();
