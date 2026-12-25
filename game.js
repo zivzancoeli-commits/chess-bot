@@ -1,15 +1,5 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-let board = [
-    [-2, -3, -4, -5, -6, -4, -3, -2],
-    [-1, -1, -1, -1, -1, -1, -1, -1],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [1, 1, 1, 1, 1, 1, 1, 1],
-    [2, 3, 4, 5, 6, 4, 3, 2]
-];
 
 let tileSize = (canvas.height / 8);
 let boardSize = tileSize * 8;
@@ -21,21 +11,45 @@ let turn = 1;
 let winner = 0; // 0 no one, 1 white, -1 black, 2 tie
 let promote = false;
 let num = 0;
-let history = [structuredClone(board)];
 let moveIndex = 0;
 // Ignore it. It doesn't do much
-let col = 1;
+let col = -1;
 // 1 = white -1 = black
 let possibleMoves = 0;
+let board;
+if (col === 1) {
+    board = [
+        [-2, -3, -4, -5, -6, -4, -3, -2],
+        [-1, -1, -1, -1, -1, -1, -1, -1],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [2, 3, 4, 5, 6, 4, 3, 2]
+    ];
+} else {
+    board = [
+        [2, 3, 4, 6, 5, 4, 3, 2],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [-1, -1, -1, -1, -1, -1, -1, -1],
+        [-2, -3, -4, -6, -5, -4, -3, -2]
+    ];
+}
 
+let history = [structuredClone(board)];
 let moves = 0; // for 50 move rule that's really 100
 let preMoves = 0; // for 50 move rule that's really 100
 
 
 // for castling
-let wKingCastle = true;
-let wRCastle = true;
-let wLCastle = true;
+let pKingCastle = true;
+let pRCastle = true;
+let pLCastle = true;
 let bKingCastle = true;
 let bRCastle = true;
 let bLCastle = true;
@@ -190,32 +204,32 @@ function drawKing(x, y, color) {
 
 // if (moveIndex !== history.length - 1) return;
 function pawnClicking(x, y, draw, colr) {
-    if (y === (colr === 1 ? 0 : 7) || moveIndex !== history.length - 1) return;
-    if (board[y - 1 * colr][x] === 0 && !leavesKingInCheck(y, x, y - 1 * colr, x, colr)) {
+    if (y === (colr === col ? 0 : 7) || moveIndex !== history.length - 1) return;
+    if (board[y - 1 * colr * col][x] === 0 && !leavesKingInCheck(y, x, y - 1 * colr * col, x, colr)) {
         if (draw) {
             ctx.beginPath();
-            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1 * colr) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 1) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
         possibleMoves++;
     }
-    if ((board[y - 1 * colr][x + 1] * colr < 0 && !leavesKingInCheck(y, x, y - 1 * colr, x + 1, colr)) || (y - 1 * colr === enPassantY && x + 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1 * colr, x + 1, colr))) {
+    if ((board[y - 1 * colr * col][x + 1] * colr < 0 && !leavesKingInCheck(y, x, y - 1 * colr * col, x + 1, colr)) || (y - 1 * colr * col === enPassantY && x + 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1 * col * colr, x + 1, colr))) {
         if (draw) {
-            drawHollowRect((x + 1) * tileSize + boardX, (y - 1 * colr) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            drawHollowRect((x + 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
         }
         possibleMoves++;
     }
-    if ((board[y - 1 * colr][x - 1] * colr < 0 && !leavesKingInCheck(y, x, y - 1 * colr, x - 1, colr)) || (y - 1 * colr === enPassantY && x - 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1 * colr, x - 1, colr))) {
+    if ((board[y - 1 * colr * col][x - 1] * colr < 0 && !leavesKingInCheck(y, x, y - 1 * colr * col, x - 1, colr)) || (y - 1 * colr * col === enPassantY && x - 1 === enPassantX && !leavesKingInCheckEnPassant(y, x, y - 1 * col * colr, x - 1, colr))) {
         if (draw) {
-            drawHollowRect((x - 1) * tileSize + boardX, (y - 1 * colr) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
+            drawHollowRect((x - 1) * tileSize + boardX, (y - 1) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)");
         }
         possibleMoves++;
     }
-    if (y === (colr === 1 ? 6 : 1) && board[y - 1 * colr][x] === 0 && board[y - 2 * colr][x] === 0 && !leavesKingInCheck(y, x, y - 2 * colr, x, colr)) {
+    if (y === (colr === col ? 6 : 1) && board[y - 1 * colr * col][x] === 0 && board[y - 2 * colr * col][x] === 0 && !leavesKingInCheck(y, x, y - 2 * colr * col, x, colr)) {
         if (draw) {
             ctx.beginPath();
-            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2 * colr) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
+            ctx.arc(x * tileSize + boardX + tileSize / 2, (y - 2) * tileSize + tileSize / 2, tileSize / 6, 0, Math.PI * 2);
             ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
             ctx.fill();
         }
@@ -334,7 +348,7 @@ function knightClicking(x, y, draw, colr) {
     }
     
     // right
-    if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] * colr === 0) {
+    if (x + 1 < 8 && y - 2 >= 0 && board[y - 2][x + 1] === 0) {
         if (!leavesKingInCheck(y, x, y - 2, x + 1, colr)) {
             possibleMoves++;
             if (draw) {
@@ -559,7 +573,7 @@ function kingClicking(x, y, draw, colr) {
     if (moveIndex !== history.length - 1) return;
     for (let r = -1; r < 2; r++) {
         for (let c = -1; c < 2; c++) {
-            if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] * colr === 0) {
+            if (y + r >= 0 && y + r <= 7 && x + c >= 0 && x + c <= 7 && board[y + r][x + c] === 0) {
                 if (!leavesKingInCheck(y, x, y + r, x + c, colr)) {
                     possibleMoves++;
                     if (draw) {
@@ -569,7 +583,7 @@ function kingClicking(x, y, draw, colr) {
                         ctx.fill();
                     }
                 }
-            } else if (y + r >= 0 && y + r < 8 && x + c >= 0 && x + c < 8 && board[y + r][x + c] * colr < 0 && !leavesKingInCheck(y, x, y + r, x + c, colr)) {
+            } else if (y + r >= 0 && y + r <= 7 && x + c >= 0 && x + c <= 7 && board[y + r][x + c] * colr < 0 && !leavesKingInCheck(y, x, y + r, x + c, colr)) {
                 possibleMoves++;
                 if (draw) {
                     drawHollowRect((x + c) * tileSize + boardX, (y + r) * tileSize, tileSize, tileSize, 6, "rgba(0, 0, 0, 0.4)")
@@ -577,8 +591,8 @@ function kingClicking(x, y, draw, colr) {
             }
         }
     }
-    if (colr === 1 && wKingCastle && !checkCheck(1, board)) {
-        if (wRCastle && board[7][7] === 2 && board[y][x + 1] === 0 && board[y][x + 2] === 0) {
+    if (colr === col && pKingCastle && !checkCheck(colr, board)) {
+        if (pRCastle && board[7][7] === 2 * colr && board[y][x + 1] === 0 && board[y][x + 2] === 0 && (col === 1 || board[y][x + 3] === 0)) {
             if (!leavesKingInCheck(y, x, y, x + 2, colr) && !leavesKingInCheck(y, x, y, x + 1, colr)) {
                 possibleMoves++;
                 if (draw) {
@@ -589,7 +603,7 @@ function kingClicking(x, y, draw, colr) {
                 }
             }
         }
-        if (wLCastle && board[7][0] === 2 && board[y][x - 1] === 0 && board[y][x - 2] === 0 && board[y][x - 3] === 0) {
+        if (pLCastle && board[7][0] === 2 * colr && board[y][x - 1] === 0 && board[y][x - 2] === 0 && (col === -1 || board[y][x - 3] === 0)) {
             if (!leavesKingInCheck(y, x, y, x - 2, colr) && !leavesKingInCheck(y, x, y, x - 1, colr)) {
                 possibleMoves++;
                 if (draw) {
@@ -621,24 +635,24 @@ function pawnMove(r, c) {
     preMoves = moves;
     if (r !== pieceY - 1 && r !== pieceY - 2) return;
     if (r === pieceY - 2 && pieceY === 6 && board[pieceY - 1][pieceX] === 0 && board[pieceY - 2][pieceX] === 0 && pieceX === c) {
-        boardCopy[r][c] = 1;
+        boardCopy[r][c] = 1 * col;
         preMoves = 0;
     } else if (r === pieceY - 1 && board[pieceY - 1][pieceX] === 0 && pieceX === c) {
-        boardCopy[pieceY - 1][pieceX] = 1;
+        boardCopy[pieceY - 1][pieceX] = 1 * col;
         preMoves = 0;
-    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX - 1] < 0 && c === pieceX - 1) {
-        boardCopy[pieceY - 1][pieceX - 1] = 1;
+    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX - 1] * col < 0 && c === pieceX - 1) {
+        boardCopy[pieceY - 1][pieceX - 1] = 1 * col;
         preMoves = 0;
-    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX + 1] < 0 && c === pieceX + 1) {
-        boardCopy[pieceY - 1][pieceX + 1] = 1;
+    } else if (r === pieceY - 1 && board[pieceY - 1][pieceX + 1] * col < 0 && c === pieceX + 1) {
+        boardCopy[pieceY - 1][pieceX + 1] = 1 * col;
         preMoves = 0;
     } else if (r === pieceY - 1 && r === enPassantY && c === enPassantX && (c === pieceX - 1 || c === pieceX + 1)) {
-        boardCopy[enPassantY][enPassantX] = 1;
+        boardCopy[enPassantY][enPassantX] = 1 * col;
         boardCopy[pieceY][c] = 0;
         preMoves = 0;
     } else return;
     boardCopy[pieceY][pieceX] = 0;
-    if (checkCheck(1, boardCopy)) return;
+    if (checkCheck(col, boardCopy)) return;
     board = boardCopy;
     if (r === pieceY - 2) {
         enPassantX = c;
@@ -653,7 +667,9 @@ function pawnMove(r, c) {
     pieceY = -1;
     if (r !== 0) {
         moves = preMoves;
-        turn = 2;
+        if (turn === 1) {
+            turn = 2;
+        } else turn = 1;
         endMove();
     }
     clicksToFalse();
@@ -672,9 +688,9 @@ function rookMove(r, c) {
                     if (boardCopy[pieceY][pieceX + i] !== 0) {
                         if (c === pieceX + i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             moved = true;
                             preMoves = 0;
@@ -683,9 +699,9 @@ function rookMove(r, c) {
                     } else {
                         if (c === pieceX + i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves++;
                             moved = true;
@@ -700,9 +716,9 @@ function rookMove(r, c) {
                     if (boardCopy[pieceY][pieceX - i] !== 0) {
                         if (c === pieceX - i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves = 0;
                             moved = true;
@@ -711,9 +727,9 @@ function rookMove(r, c) {
                     } else {
                         if (c === pieceX - i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves++;
                             moved = true;
@@ -730,9 +746,9 @@ function rookMove(r, c) {
                     if (boardCopy[pieceY + i][pieceX] !== 0) {
                         if (r === pieceY + i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves = 0;
                             moved = true;
@@ -741,9 +757,9 @@ function rookMove(r, c) {
                     } else {
                         if (r === pieceY + i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves++;
                             moved = true;
@@ -758,9 +774,9 @@ function rookMove(r, c) {
                     if (boardCopy[pieceY - i][pieceX] !== 0) {
                         if (r === pieceY - i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves = 0;
                             moved = true;
@@ -769,9 +785,9 @@ function rookMove(r, c) {
                     } else {
                         if (r === pieceY - i) {
                             if (queenClick) {
-                                boardCopy[r][c] = 5
+                                boardCopy[r][c] = 5 * col;
                             } else {
-                                boardCopy[r][c] = 2;
+                                boardCopy[r][c] = 2 * col;
                             }
                             preMoves++;
                             moved = true;
@@ -784,9 +800,9 @@ function rookMove(r, c) {
     }
     if (!moved) return;
     boardCopy[pieceY][pieceX] = 0;
-    if (checkCheck(1, boardCopy)) return;
-    if (pieceX === 0 && pieceY === 7) wLCastle = false;
-    if (pieceX === 7 && pieceY === 7) wRCastle = false;
+    if (checkCheck(col, boardCopy)) return;
+    if (pieceX === 0 && pieceY === 7) pLCastle = false;
+    if (pieceX === 7 && pieceY === 7) pRCastle = false;
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
@@ -795,7 +811,9 @@ function rookMove(r, c) {
     enPassantY = -1;
     pieceX = -1;
     pieceY = -1;
-    turn = 2;
+    if (turn === 1) {
+        turn = 2;
+    } else turn = 1;
     clicksToFalse();
     endMove();
     return;
@@ -806,67 +824,67 @@ function knightMove(r, c) {
     if (r === pieceY - 2 && c === pieceX - 1) {
         // up
         // left
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY - 2 && c === pieceX + 1) {
         // right
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY + 2 && c === pieceX - 1) {
         // down
         // left
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY + 2 && c === pieceX + 1) {
         // right
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY - 1 && c === pieceX + 2) {
         // right
         // up
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY + 1 && c === pieceX + 2) {
         // down
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY - 1 && c === pieceX - 2) {
         // left
         // up
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else if (r === pieceY + 1 && c === pieceX - 2) {
         // down
-        if (boardCopy[r][c] > 0) return;
+        if (boardCopy[r][c] * col > 0) return;
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 3;
+        boardCopy[r][c] = 3 * col;
     } else return;
     
     boardCopy[pieceY][pieceX] = 0;
-    if (checkCheck(1, boardCopy)) return;
+    if (checkCheck(col, boardCopy)) return;
     board = boardCopy;
     history.push(structuredClone(board));
     moves = preMoves;
@@ -875,7 +893,9 @@ function knightMove(r, c) {
     enPassantY = -1;
     pieceX = -1;
     pieceY = -1;
-    turn = 2;
+    if (turn === 1) {
+        turn = 2;
+    } else turn = 1;
     clicksToFalse();
     endMove();
     return;
@@ -888,14 +908,14 @@ function bishopMove(r, c) {
         // up right
         if (r < pieceY && c > pieceX) {
             for (let i = 1; i < boardCopy.length; i++) {
-                if (pieceY - i === r && pieceX + i === c && boardCopy[pieceY - i][pieceX + i] <= 0) {
+                if (pieceY - i === r && pieceX + i === c && boardCopy[pieceY - i][pieceX + i] * col <= 0) {
                     if (boardCopy[r][c] === 0) {
                         preMoves++;
                     } else preMoves = 0;
                     if (queenClick) {
-                        boardCopy[r][c] = 5
+                        boardCopy[r][c] = 5 * col;
                     } else {
-                        boardCopy[r][c] = 4;
+                        boardCopy[r][c] = 4 * col;
                     }
                     moved = true;
                 }
@@ -904,14 +924,14 @@ function bishopMove(r, c) {
             // up left
         } else if (r < pieceY && c < pieceX) {
             for (let i = 1; i < boardCopy.length; i++) {
-                if (pieceY - i === r && pieceX - i === c && boardCopy[pieceY - i][pieceX - i] <= 0) {
+                if (pieceY - i === r && pieceX - i === c && boardCopy[pieceY - i][pieceX - i] * col <= 0) {
                     if (boardCopy[r][c] === 0) {
                         preMoves++;
                     } else preMoves = 0;
                     if (queenClick) {
-                        boardCopy[r][c] = 5
+                        boardCopy[r][c] = 5 * col;
                     } else {
-                        boardCopy[r][c] = 4;
+                        boardCopy[r][c] = 4 * col;
                     }
                     moved = true;
                 }
@@ -920,14 +940,14 @@ function bishopMove(r, c) {
             // down right
         } else if (r > pieceY && c > pieceX) {
             for (let i = 1; i < boardCopy.length; i++) {
-                if (pieceY + i === r && pieceX + i === c && boardCopy[pieceY + i][pieceX + i] <= 0) {
+                if (pieceY + i === r && pieceX + i === c && boardCopy[pieceY + i][pieceX + i] * col <= 0) {
                     if (boardCopy[r][c] === 0) {
                         preMoves++;
                     } else preMoves = 0;
                     if (queenClick) {
-                        boardCopy[r][c] = 5
+                        boardCopy[r][c] = 5 * col;
                     } else {
-                        boardCopy[r][c] = 4;
+                        boardCopy[r][c] = 4 * col;
                     }
                     moved = true;
                 }
@@ -936,14 +956,14 @@ function bishopMove(r, c) {
             // down left
         } else if (r > pieceY && pieceX > c) {
             for (let i = 1; i < boardCopy.length; i++) {
-                if (pieceY + i === r && pieceX - i === c && boardCopy[pieceY + i][pieceX - i] <= 0) {
+                if (pieceY + i === r && pieceX - i === c && boardCopy[pieceY + i][pieceX - i] * col <= 0) {
                     if (boardCopy[r][c] === 0) {
                         preMoves++;
                     } else preMoves = 0;
                     if (queenClick) {
-                        boardCopy[r][c] = 5
+                        boardCopy[r][c] = 5 * col;
                     } else {
-                        boardCopy[r][c] = 4;
+                        boardCopy[r][c] = 4 * col;
                     }
                     moved = true;
                 }
@@ -953,7 +973,7 @@ function bishopMove(r, c) {
     } else return;
     if (!moved) return;
     boardCopy[pieceY][pieceX] = 0;
-    if (checkCheck(1, boardCopy)) return;
+    if (checkCheck(col, boardCopy)) return;
     board = boardCopy;
     moves = preMoves;
     history.push(structuredClone(board));
@@ -962,7 +982,9 @@ function bishopMove(r, c) {
     enPassantY = -1;
     pieceX = -1;
     pieceY = -1;
-    turn = 2;
+    if (turn === 1) {
+        turn = 2;
+    } else turn = 1;
     clicksToFalse();
     endMove();
     return;
@@ -981,38 +1003,60 @@ function kingMove(r, c) {
         if (boardCopy[r][c] === 0) {
             preMoves++;
         } else preMoves = 0;
-        boardCopy[r][c] = 6;
-    } else if (r === 7 && c === 2) {
-        if (wKingCastle && wLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && boardCopy[7][3] === 0 && !leavesKingInCheck(7, 4, 7, 3, 1) && boardCopy[7][0] === 2) {
-            if (!checkCheck(1, boardCopy)) {
+        boardCopy[r][c] = 6 * col;
+    } else if (r === 7 && (c === 2 || c === 1)) {
+        if (col === 1) {
+            if (pKingCastle && pLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && boardCopy[7][3] === 0 && !leavesKingInCheck(7, 4, 7, 3, 1) && boardCopy[7][0] === 2 && c === 2 && !checkCheck(col, boardCopy)) {
                 boardCopy[7][2] = 6;
                 boardCopy[7][3] = 2;
                 boardCopy[7][0] = 0;
                 preMoves++;
             } else return;
-        } else return;
-    } else if (r === 7 && c === 6) {
-        if (wKingCastle && wRCastle && boardCopy[7][5] === 0 && boardCopy[7][6] === 0 && !leavesKingInCheck(7, 4, 7, 5, 1) && boardCopy[7][7] === 2) {
-            if (!checkCheck(1, boardCopy)) {
-                boardCopy[7][7] = 0;
-                boardCopy[7][5] = 2;
-                boardCopy[7][6] = 6;
-                preMoves++;
+        } else {
+            if (pKingCastle && pLCastle && boardCopy[7][1] === 0 && boardCopy[7][2] === 0 && !leavesKingInCheck(7, 3, 7, 2, -1) && boardCopy[7][0] === -2 && c === 1) {
+                if (!checkCheck(col, boardCopy)) {
+                    boardCopy[7][1] = -6;
+                    boardCopy[7][2] = -2;
+                    boardCopy[7][0] = 0;
+                    preMoves++;
+                } else return;
             } else return;
-        } else return;
+        }
+    } else if (r === 7 && (c === 6 || c === 5)) {
+        if (col === 1) {
+            if (pKingCastle && pRCastle && boardCopy[7][5] === 0 && boardCopy[7][6] === 0 && !leavesKingInCheck(7, 4, 7, 5, 1) && boardCopy[7][7] === 2 && c === 6) {
+                if (!checkCheck(col, boardCopy)) {
+                    boardCopy[7][7] = 0;
+                    boardCopy[7][5] = 2;
+                    boardCopy[7][6] = 6;
+                    preMoves++;
+                } else return;
+            } else return;
+        } else {
+            if (pKingCastle && pRCastle && boardCopy[7][4] === 0 && boardCopy[7][5] === 0 && boardCopy[7][6] === 0 && !leavesKingInCheck(7, 3, 7, 4, -1) && boardCopy[7][7] === -2 && c === 5) {
+                if (!checkCheck(col, boardCopy)) {
+                    boardCopy[7][7] = 0;
+                    boardCopy[7][4] = -2;
+                    boardCopy[7][5] = -6;
+                    preMoves++;
+                } else return;
+            } else return;
+        }
     } else return;
     boardCopy[pieceY][pieceX] = 0;
-    if (checkCheck(1, boardCopy)) return;
+    if (checkCheck(col, boardCopy)) return;
     board = boardCopy;
     history.push(structuredClone(board));
     moves = preMoves;
     moveIndex = history.length - 1;
     enPassantX = -1;
     enPassantY = -1;
-    wKingCastle = false;
+    pKingCastle = false;
     pieceX = -1;
     pieceY = -1;
-    turn = 2;
+    if (turn === 1) {
+        turn = 2;
+    } else turn = 1;
     clicksToFalse();
     endMove();
     return;
@@ -1020,18 +1064,18 @@ function kingMove(r, c) {
 
 // 1 = white
 // -1 = blac
-function checkCheck(col, checkBoard) {
+function checkCheck(colr, checkBoard) {
     let kingR = -1;
     let kingC = -1;
     let otherR = -1;
     let otherC = -1;
     for (let r = 0; r < checkBoard.length; r++) {
         for (let c = 0; c < checkBoard[r].length; c++) {
-            if (checkBoard[r][c] === col * 6) {
+            if (checkBoard[r][c] === colr * 6) {
                 kingR = r;
                 kingC = c;
             }
-            if (checkBoard[r][c] === col * -6) {
+            if (checkBoard[r][c] === colr * -6) {
                 otherR = r;
                 otherC = c;
             }
@@ -1045,28 +1089,28 @@ function checkCheck(col, checkBoard) {
     for (let i = 1; i < checkBoard.length; i++) {
         r = kingR - i;
         if (r >= 8 || r < 0) break;
-        if (checkBoard[r][kingC] === col * -2 || checkBoard[r][kingC] === col *-5) return true
+        if (checkBoard[r][kingC] === colr * -2 || checkBoard[r][kingC] === colr *-5) return true
         if (checkBoard[r][kingC] !== 0) break;
     }
     // down
     for (let i = 1; i < checkBoard.length; i++) {
         r = kingR + i;
         if (r >= 8 || r < 0) break;
-        if (checkBoard[r][kingC] === col * -2 || checkBoard[r][kingC] === col * -5) return true
+        if (checkBoard[r][kingC] === colr * -2 || checkBoard[r][kingC] === colr * -5) return true
         if (checkBoard[r][kingC] !== 0) break;
     }
     // left
     for (let i = 1; i < checkBoard.length; i++) {
         c = kingC - i;
         if (c >= 8 || c < 0) break;
-        if (checkBoard[kingR][c] === col * -2 || checkBoard[kingR][c] === col * -5) return true
+        if (checkBoard[kingR][c] === colr * -2 || checkBoard[kingR][c] === colr * -5) return true
         if (checkBoard[kingR][c] !== 0) break;
     }
     // right
     for (let i = 1; i < checkBoard.length; i++) {
         c = kingC + i;
         if (c >= 8 || c < 0) break;
-        if (checkBoard[kingR][c] === col * -2 || checkBoard[kingR][c] === col * -5) return true
+        if (checkBoard[kingR][c] === colr * -2 || checkBoard[kingR][c] === colr * -5) return true
         if (checkBoard[kingR][c] !== 0) break;
     }
     
@@ -1076,7 +1120,7 @@ function checkCheck(col, checkBoard) {
         r = kingR + i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] === colr * -4 || checkBoard[r][c] === colr * -5) return true
         if (checkBoard[r][c] !== 0) break;
     }
     // down-left
@@ -1084,7 +1128,7 @@ function checkCheck(col, checkBoard) {
         r = kingR - i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] === colr * -4 || checkBoard[r][c] === colr * -5) return true
         if (checkBoard[r][c] !== 0) break;
     }
     // up-right
@@ -1092,7 +1136,7 @@ function checkCheck(col, checkBoard) {
         r = kingR - i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] === colr * -4 || checkBoard[r][c] === colr * -5) return true
         if (checkBoard[r][c] !== 0) break;
     }
     // up-left
@@ -1100,14 +1144,15 @@ function checkCheck(col, checkBoard) {
         r = kingR + i;
         c = kingC + i;
         if (r >= 8 || r < 0 || c >= 8 || c < 0) break;
-        if (checkBoard[r][c] === col * -4 || checkBoard[r][c] === col * -5) return true
+        if (checkBoard[r][c] === colr * -4 || checkBoard[r][c] === colr * -5) return true
         if (checkBoard[r][c] !== 0) break;
     }
 
     // knight checks
-    if (checkBoard[kingR - 2]?.[kingC - 1] === col * -3 || checkBoard[kingR - 2]?.[kingC + 1] === col * -3 || checkBoard[kingR - 1]?.[kingC + 2] === col * -3 || checkBoard[kingR + 1]?.[kingC + 2] === col * -3 || checkBoard[kingR + 2]?.[kingC + 1] === col * -3 || checkBoard[kingR + 2]?.[kingC - 1] === col * -3 || checkBoard[kingR + 1]?.[kingC - 2] === col * -3 || checkBoard[kingR - 1]?.[kingC - 2] === col * -3) return true;
+    if (checkBoard[kingR - 2]?.[kingC - 1] === colr * -3 || checkBoard[kingR - 2]?.[kingC + 1] === colr * -3 || checkBoard[kingR - 1]?.[kingC + 2] === colr * -3 || checkBoard[kingR + 1]?.[kingC + 2] === colr * -3 || checkBoard[kingR + 2]?.[kingC + 1] === colr * -3 || checkBoard[kingR + 2]?.[kingC - 1] === colr * -3 || checkBoard[kingR + 1]?.[kingC - 2] === colr * -3 || checkBoard[kingR - 1]?.[kingC - 2] === colr * -3) return true;
     //pawn checks
-    if (checkBoard[kingR - col * 1]?.[kingC + 1] === col * -1 || checkBoard[kingR - col * 1]?.[kingC - 1] === col * -1) return true;
+    let pawnDir = (colr === col ? -1 : 1);
+    if (checkBoard[kingR + pawnDir]?.[kingC + 1] === colr * -1 || checkBoard[kingR + pawnDir]?.[kingC - 1] === colr * -1) return true;
     return false;
 }
 
@@ -1263,8 +1308,8 @@ function insufficientMaterial() {
 function getPositionKey() {
     return board.toString()
         + "|" + turn
-        + "|" + (wKingCastle && wRCastle)
-        + "|" + (wKingCastle && wLCastle)
+        + "|" + (pKingCastle && pRCastle)
+        + "|" + (pKingCastle && pLCastle)
         + "|" + (bKingCastle && bRCastle)
         + "|" + (bKingCastle && bLCastle)
         + "|" + enPassantX + "," + enPassantY;
@@ -1302,30 +1347,38 @@ canvas.addEventListener("click", () => {
                 if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
                     if (promote) {
                         for (let i = 0; i < board[0].length; i++) {
-                            if (board[0][i] === 1) {
+                            if (board[0][i] === 1 * col) {
                                 if (c === i) {
                                     if (r === 0) {
-                                        board[0][i] = 5;
+                                        board[0][i] = 5 * col;
                                         history[history.length - 1] = structuredClone(board);
-                                        turn = 2;
+                                        if (col === 1) {
+                                            turn = 2;
+                                        } else turn = 1;
                                         moves = 0;
                                         endMove();
                                     } else if (r === 1) {
-                                        board[0][i] = 3;
+                                        board[0][i] = 3 * col;
                                         history[history.length - 1] = structuredClone(board);
-                                        turn = 2;
+                                        if (col === 1) {
+                                            turn = 2;
+                                        } else turn = 1;
                                         moves = 0;
                                         endMove();
                                     } else if (r === 2) {
-                                        board[0][i] = 2;
+                                        board[0][i] = 2 * col;
                                         history[history.length - 1] = structuredClone(board);
-                                        turn = 2;
+                                        if (col === 1) {
+                                            turn = 2;
+                                        } else turn = 1;
                                         moves = 0;
                                         endMove();
                                     } else if (r === 3) {
-                                        board[0][i] = 4;
+                                        board[0][i] = 4 * col;
                                         history[history.length - 1] = structuredClone(board);
-                                        turn = 2;
+                                        if (col === 1) {
+                                            turn = 2;
+                                        } else turn = 1;
                                         moves = 0;
                                         endMove();
                                     } else if (r === 4) {
@@ -1339,33 +1392,33 @@ canvas.addEventListener("click", () => {
                                 }
                             }
                         }
-                    } else if (board[r][c] > 0) {
-                        if (board[r][c] === 1) {
+                    } else if (board[r][c] * col > 0) {
+                        if (board[r][c] === 1 * col) {
                             clicksToFalse();
                             pawnClick = true;
                             pieceX = c;
                             pieceY = r;
-                        } else if (board[r][c] === 2) {
+                        } else if (board[r][c] === 2 * col) {
                             clicksToFalse();
                             rookClick = true;
                             pieceX = c;
                             pieceY = r;
-                        } else if (board[r][c] === 3) {
+                        } else if (board[r][c] === 3 * col) {
                             clicksToFalse();
                             knightClick = true;
                             pieceX = c;
                             pieceY = r;
-                        } else if (board[r][c] === 4) {
+                        } else if (board[r][c] === 4 * col) {
                             clicksToFalse();
                             bishopClick = true;
                             pieceX = c;
                             pieceY = r;
-                        } else if (board[r][c] === 5) {
+                        } else if (board[r][c] === 5 * col) {
                             clicksToFalse();
                             queenClick = true;
                             pieceX = c;
                             pieceY = r;
-                        } else if (board[r][c] === 6) {
+                        } else if (board[r][c] === 6 * col) {
                             clicksToFalse();
                             kingClick = true;
                             pieceX = c;
@@ -1416,29 +1469,29 @@ function gameLoop() {
         for (let c = 0; c < history[moveIndex][0].length; c++) {
             let xPos = c * tileSize + boardX;
             let yPos = r * tileSize;
-            if (history[moveIndex][r][c] === 1 * col) {
+            if (history[moveIndex][r][c] === 1) {
                 drawPawn(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -1 * col) {
+            } else if (history[moveIndex][r][c] === -1) {
                 drawPawn(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 2 * col) {
+            } else if (history[moveIndex][r][c] === 2) {
                 drawRook(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -2 * col) {
+            } else if (history[moveIndex][r][c] === -2) {
                 drawRook(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 3 * col) {
+            } else if (history[moveIndex][r][c] === 3) {
                 drawKnight(xPos, yPos, "white")
-            } else if (history[moveIndex][r][c] === - 3 * col) {
+            } else if (history[moveIndex][r][c] === - 3) {
                 drawKnight(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 4 * col) {
+            } else if (history[moveIndex][r][c] === 4) {
                 drawBishop(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -4 * col) {
+            } else if (history[moveIndex][r][c] === -4) {
                 drawBishop(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 5 * col) {
+            } else if (history[moveIndex][r][c] === 5) {
                 drawQueen(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -5 * col) {
+            } else if (history[moveIndex][r][c] === -5) {
                 drawQueen(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 6 * col) {
+            } else if (history[moveIndex][r][c] === 6) {
                 drawKing(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -6 * col) {
+            } else if (history[moveIndex][r][c] === -6) {
                 drawKing(xPos, yPos, "black");
             }
         }
@@ -1462,7 +1515,7 @@ function gameLoop() {
     }
 
     for (let i = 0; i < board[0].length; i++) {
-        if (board[0][i] === 1) {
+        if (board[0][i] === 1 * col) {
             promote = true;
             if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > 0 && mouseY < tileSize) {
                 ctx.fillStyle = "rgb(200, 200, 200)"
@@ -1492,10 +1545,10 @@ function gameLoop() {
             }
             ctx.fillRect(i * tileSize + boardX, tileSize * 3, tileSize, tileSize)
             
-            drawQueen(i * tileSize + boardX, 0, "white")
-            drawKnight(i * tileSize + boardX, tileSize, "white")
-            drawRook(i * tileSize + boardX, tileSize * 2, "white")
-            drawBishop(i * tileSize + boardX, tileSize * 3, "white")
+            drawQueen(i * tileSize + boardX, 0, col === 1 ? "white" : "black")
+            drawKnight(i * tileSize + boardX, tileSize, col === 1 ? "white" : "black")
+            drawRook(i * tileSize + boardX, tileSize * 2, col === 1 ? "white" : "black")
+            drawBishop(i * tileSize + boardX, tileSize * 3, col === 1 ? "white" : "black")
             if (mouseX > i * tileSize + boardX && mouseX < i * tileSize + boardX + tileSize && mouseY > tileSize * 4 && mouseY < tileSize * 4.5) {
                 ctx.fillStyle = "rgb(200, 200, 200)"
             } else {
