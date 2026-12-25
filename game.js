@@ -52,6 +52,7 @@ let kingClick = false;
 let pieceX = -1;
 let pieceY = -1;
 let pieceClick = false;
+let positions = [getPositionKey()];
 
 
 function reset() {
@@ -1136,17 +1137,30 @@ function drawHollowRect(x, y, w, h, thickness, color) {
 
 // for white or whatever the player is, I guess for now
 function endMove() {
+    if (moves === 0) {
+        positions = [];
+    }
+    let key = getPositionKey();
+    positions.push(key);
+    let count = 0;
+    for (let i = 0; i < positions.length; i++) {
+        if (positions[i] === key) {
+            count++;
+        }
+    }
     if (turn === 1 && checkForCheckmate(1)) {
         winner = -1;
     } else if (turn === 2 && checkForCheckmate(-1)) {
         winner = 1;
     } else if (moves >= 100) {
-            winner = 2;
+        winner = 2;
     } else if (turn === 1 && checkForDraw(1)) {
         winner = 2;
     } else if (turn === 2 && checkForDraw(-1)) {
         winner = 2;
     } else if (insufficientMaterial()) {
+        winner = 2;
+    } else if (count >= 3) {
         winner = 2;
     }
 }
@@ -1244,6 +1258,16 @@ function insufficientMaterial() {
     if (numOfKnights >= 2 || numOfKnights >= 1 && (numOfWBishops >= 1|| numOfBBishops >= 1) || numOfBBishops >= 1 && numOfWBishops >= 1) checks++;
     if (checks >= 1) return false;
     else return true;
+}
+
+function getPositionKey() {
+    return board.toString()
+        + "|" + turn
+        + "|" + (wKingCastle && wRCastle)
+        + "|" + (wKingCastle && wLCastle)
+        + "|" + (bKingCastle && bRCastle)
+        + "|" + (bKingCastle && bLCastle)
+        + "|" + enPassantX + "," + enPassantY;
 }
 
 
