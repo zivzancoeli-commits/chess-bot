@@ -1410,6 +1410,7 @@ function renderMoveList() {
     updateEvalBoard();
 }
 
+// Material-only score from the old bar. The bar now uses eval.js.
 function evaluateBoard(b) {
     let values = { 1: 1, 2: 5, 3: 3, 4: 3, 5: 9, 6: 0 };
     let score = 0;
@@ -1426,26 +1427,32 @@ function evaluateBoard(b) {
     return score;
 }
 
-function updateEvalBoard() {
-    let fill = document.getElementById("eval-fill");
-    let text = document.getElementById("eval-text");
-    let score = evaluateBoard(history[moveIndex]);
-    let whitePercent = 50 + score * 5;
-    let label = Math.abs(score).toFixed(1);
+function getEvalPosition() {
+    let si = moveIndex;
+    if (si >= stateHistory.length) si = stateHistory.length - 1;
+    let s = stateHistory[si];
+    let pos = {
+        board: evalCopyBoard(history[moveIndex]),
+        side: s.turn === 1 ? 1 : -1,
+        playerColor: col,
+        epX: s.enPassantX,
+        epY: s.enPassantY,
+        pKingCastle: s.pKingCastle,
+        pRCastle: s.pRCastle,
+        pLCastle: s.pLCastle,
+        bKingCastle: s.bKingCastle,
+        bRCastle: s.bRCastle,
+        bLCastle: s.bLCastle,
+        whiteKingR: -1,
+        whiteKingC: -1,
+        blackKingR: -1,
+        blackKingC: -1
+    };
+    evalFindKings(pos);
+    return pos;
+}
 
-    if (moveIndex === history.length - 1 && winner !== 0) {
-        if (winner === 1) {
-            whitePercent = 100;
-            label = "1-0";
-        } else if (winner === -1) {
-            whitePercent = 0;
-            label = "0-1";
-        } else {
-            whitePercent = 50;
-            label = "½";
-        }
-    }
-
+function setEvalBarVisuals(fill, text, whitePercent, label) {
     if (whitePercent > 100) whitePercent = 100;
     if (whitePercent < 0) whitePercent = 0;
     fill.style.height = whitePercent + "%";
@@ -1470,6 +1477,37 @@ function updateEvalBoard() {
         text.style.top = "4px";
         text.style.bottom = "auto";
     }
+}
+
+function updateEvalBoard() {
+    let fill = document.getElementById("eval-fill");
+    let text = document.getElementById("eval-text");
+
+    // Finished game on the latest snapshot: keep 1-0 / 0-1 / ½.
+    if (moveIndex === history.length - 1 && winner !== 0) {
+        evalCancelBarSearch();
+        let whitePercent = 50;
+        let label = "½";
+        if (winner === 1) {
+            whitePercent = 100;
+            label = "1-0";
+        } else if (winner === -1) {
+            whitePercent = 0;
+            label = "0-1";
+        }
+        setEvalBarVisuals(fill, text, whitePercent, label);
+        return;
+    }
+
+    let pos = getEvalPosition();
+    evalStartBarSearch(pos, function () {
+        text.textContent = "…";
+    }, function (result) {
+        let score = result.score;
+        let whitePercent = 50 + score * 50;
+        let label = Math.abs(score).toFixed(1);
+        setEvalBarVisuals(fill, text, whitePercent, label);
+    });
 }
 
 window.addEventListener("keydown", (e) => {
