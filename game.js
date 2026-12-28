@@ -3,7 +3,8 @@ const ctx = canvas.getContext("2d");
 
 let tileSize = (canvas.height / 8);
 let boardSize = tileSize * 8;
-let boardX = (canvas.width - boardSize) / 2;
+// let boardX = (canvas.width - boardSize) / 2;
+let boardX = 0;
 let mouseX = -1;
 let mouseY = -1;
 let botThinking = false;
@@ -67,6 +68,27 @@ let pieceX = -1;
 let pieceY = -1;
 let pieceClick = false;
 let positions = [getPositionKey()];
+
+let promoFromC = -1;
+let promoCaptured = false;
+let moveLog = [];
+let stateHistory = [];
+function saveState() {
+    stateHistory.push({
+        turn: turn,
+        moves: moves,
+        positions: structuredClone(positions),
+        enPassantX: enPassantX,
+        enPassantY: enPassantY,
+        pKingCastle: pKingCastle,
+        pRCastle: pRCastle,
+        pLCastle: pLCastle,
+        bKingCastle: bKingCastle,
+        bRCastle: bRCastle,
+        bLCastle: bLCastle
+    });
+}
+saveState();
 
 
 function reset() {
@@ -653,6 +675,8 @@ function pawnMove(r, c) {
     } else return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(col, boardCopy)) return;
+    let captured = board[r][c] !== 0 || (r === enPassantY && c === enPassantX);
+    let fromC = pieceX;
     board = boardCopy;
     if (r === pieceY - 2) {
         enPassantX = c;
@@ -670,7 +694,11 @@ function pawnMove(r, c) {
         if (turn === 1) {
             turn = 2;
         } else turn = 1;
+        moveLog.push(formatMove(1, fromC, r, c, captured));
         endMove();
+    } else {
+        promoFromC = fromC;
+        promoCaptured = captured;
     }
     clicksToFalse();
     return;
@@ -803,6 +831,7 @@ function rookMove(r, c) {
     if (checkCheck(col, boardCopy)) return;
     if (pieceX === 0 && pieceY === 7) pLCastle = false;
     if (pieceX === 7 && pieceY === 7) pRCastle = false;
+    moveLog.push(formatMove(queenClick ? 5 : 2, pieceX, r, c, board[r][c] !== 0));
     board = boardCopy;
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
@@ -885,6 +914,7 @@ function knightMove(r, c) {
     
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(col, boardCopy)) return;
+    moveLog.push(formatMove(3, pieceX, r, c, board[r][c] !== 0));
     board = boardCopy;
     history.push(structuredClone(board));
     moves = preMoves;
@@ -974,6 +1004,7 @@ function bishopMove(r, c) {
     if (!moved) return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(col, boardCopy)) return;
+    moveLog.push(formatMove(queenClick ? 5 : 4, pieceX, r, c, board[r][c] !== 0));
     board = boardCopy;
     moves = preMoves;
     history.push(structuredClone(board));
@@ -1045,6 +1076,15 @@ function kingMove(r, c) {
     } else return;
     boardCopy[pieceY][pieceX] = 0;
     if (checkCheck(col, boardCopy)) return;
+    if (c - pieceX === 2 || c - pieceX === -2) {
+        if ((col === 1 && c === 6) || (col === -1 && c === 1)) {
+            moveLog.push("O-O");
+        } else {
+            moveLog.push("O-O-O");
+        }
+    } else {
+        moveLog.push(formatMove(6, pieceX, r, c, board[r][c] !== 0));
+    }
     board = boardCopy;
     history.push(structuredClone(board));
     moves = preMoves;
@@ -1208,6 +1248,8 @@ function endMove() {
     } else if (count >= 3) {
         winner = 2;
     }
+    saveState();
+    renderMoveList();
 }
 
 function checkForCheckmate(colr) {
@@ -1315,6 +1357,57 @@ function getPositionKey() {
         + "|" + enPassantX + "," + enPassantY;
 }
 
+function squareName(r, c) {
+    let files = "abcdefgh";
+    let file = files[col === 1 ? c : 7 - c];
+    let rank = col === 1 ? 8 - r : r + 1;
+    return file + rank;
+}
+
+function formatMove(pieceType, fromC, toR, toC, captured, promoLetter) {
+    let letters = { 1: "", 2: "R", 3: "N", 4: "B", 5: "Q", 6: "K" };
+    let target = squareName(toR, toC);
+    if (pieceType === 1) {
+        let text = captured ? squareName(0, fromC)[0] + "x" + target : target;
+        if (promoLetter) text += "=" + promoLetter;
+        return text;
+    }
+    return letters[pieceType] + (captured ? "x" : "") + target;
+}
+
+function renderMoveList() {
+    let list = document.getElementById("move-list");
+    list.innerHTML = "";
+
+    for (let i = 0; i < moveLog.length; i += 2) {
+        let row = document.createElement("div");
+        row.className = "move-row";
+
+        let numDiv = document.createElement("div");
+        numDiv.className = "move-num";
+        numDiv.textContent = (i / 2 + 1) + ".";
+        row.appendChild(numDiv);
+
+        for (let offset = 0; offset < 2; offset++) {
+            let idx = i + offset;
+            let cell = document.createElement("div");
+            if (idx < moveLog.length) {
+                cell.className = "move-cell" + (moveIndex === idx + 1 ? " active" : "");
+                cell.textContent = moveLog[idx];
+                cell.addEventListener("click", () => {
+                    moveIndex = idx + 1;
+                    clicksToFalse();
+                    pieceX = -1;
+                    pieceY = -1;
+                    renderMoveList();
+                });
+            }
+            row.appendChild(cell);
+        }
+        list.appendChild(row);
+    }
+    list.scrollTop = list.scrollHeight;
+}
 
 window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" && moveIndex > 0) {
@@ -1328,6 +1421,7 @@ window.addEventListener("keydown", (e) => {
     } else if (e.key === "ArrowDown") {
         moveIndex = history.length - 1;
     }
+    renderMoveList();
 });
 
 canvas.addEventListener("mousemove", (e) => {
@@ -1356,6 +1450,7 @@ canvas.addEventListener("click", () => {
                                             turn = 2;
                                         } else turn = 1;
                                         moves = 0;
+                                        moveLog.push(formatMove(1, promoFromC, 0, i, promoCaptured, "Q"));
                                         endMove();
                                     } else if (r === 1) {
                                         board[0][i] = 3 * col;
@@ -1364,6 +1459,7 @@ canvas.addEventListener("click", () => {
                                             turn = 2;
                                         } else turn = 1;
                                         moves = 0;
+                                        moveLog.push(formatMove(1, promoFromC, 0, i, promoCaptured, "N"));
                                         endMove();
                                     } else if (r === 2) {
                                         board[0][i] = 2 * col;
@@ -1372,6 +1468,7 @@ canvas.addEventListener("click", () => {
                                             turn = 2;
                                         } else turn = 1;
                                         moves = 0;
+                                        moveLog.push(formatMove(1, promoFromC, 0, i, promoCaptured, "R"));
                                         endMove();
                                     } else if (r === 3) {
                                         board[0][i] = 4 * col;
@@ -1380,6 +1477,7 @@ canvas.addEventListener("click", () => {
                                             turn = 2;
                                         } else turn = 1;
                                         moves = 0;
+                                        moveLog.push(formatMove(1, promoFromC, 0, i, promoCaptured, "B"));
                                         endMove();
                                     } else if (r === 4) {
                                         history.pop();
@@ -1446,6 +1544,60 @@ canvas.addEventListener("click", () => {
             }
         }
     }
+});
+
+document.getElementById("prev-btn").addEventListener("click", () => {
+    if (moveIndex > 0) {
+        moveIndex--;
+        clicksToFalse();
+        pieceX = -1;
+        pieceY = -1;
+        renderMoveList();
+    }
+});
+
+document.getElementById("next-btn").addEventListener("click", () => {
+    if (moveIndex < history.length - 1) {
+        moveIndex++;
+        clicksToFalse();
+        pieceX = -1;
+        pieceY = -1;
+        renderMoveList();
+    }
+});
+
+document.getElementById("undo-btn").addEventListener("click", () => {
+    if (promote || history.length <= 1) return;
+
+    let steps = history.length >= 3 ? 2 : 1;
+    for (let i = 0; i < steps; i++) {
+        history.pop();
+        moveLog.pop();
+        stateHistory.pop();
+    }
+    
+    moveIndex = history.length - 1;
+    board = structuredClone(history[moveIndex]);
+
+    let s = stateHistory[stateHistory.length - 1];
+    turn = s.turn;
+    moves = s.moves;
+    positions = structuredClone(s.positions);
+    enPassantX = s.enPassantX;
+    enPassantY = s.enPassantY;
+    pKingCastle = s.pKingCastle;
+    pRCastle = s.pRCastle;
+    pLCastle = s.pLCastle;
+    bKingCastle = s.bKingCastle;
+    bRCastle = s.bRCastle;
+    bLCastle = s.bLCastle;
+
+    winner = 0;
+    promote = false;
+    pieceX = -1;
+    pieceY = -1;
+    clicksToFalse();
+    renderMoveList();
 });
 
 function gameLoop() {
@@ -1574,21 +1726,6 @@ function gameLoop() {
     } else if (winner === 2) {
         ctx.fillText("Tie", canvas.width / 2, canvas.height / 2);
     }
-
-    /*if (turn === 2 && winner === 0) {
-           ctx.textAlign = "center";
-           ctx.fillStyle = "red";
-           ctx.font = "28px sans-serif";
-           ctx.fillText("Bot Thinking", canvas.width / 5 * 4 + 15, canvas.height / 3 - 80)
-       
-       if (!botThinking) {
-           botThinking = true;
-           setTimeout(() => {
-               botMove();
-               botThinking = false;
-           }, 0);
-       }
-    }*/
     
     requestAnimationFrame(gameLoop);
 }

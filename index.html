@@ -6,36 +6,122 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chess</title>
   <style>
-    html,
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       height: 100%;
       overflow: hidden;
       background: #1e1e1e;
-    }
-
-    canvas {
-      display: block;
-      margin: auto;
-      image-rendering: pixelated;
-      width: min(100vw, calc(100vh * 4 / 3));
-      height: min(100vh, calc(100vw * 3 / 4));
-    }
-
-    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e6e6e6;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+
+    .layout {
+      display: flex;
+      gap: 12px;
+      height: min(92vh, 92vw);
+    }
+
+    canvas {
+      display: block;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      image-rendering: pixelated;
+    }
+
+    .sidebar {
+      width: 240px;
+      height: 100%;
+      background: #262421;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 15px;
+      background: #211f1c;
+      border-bottom: 1px solid #35322e;
+    }
+
+    #move-list {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    .move-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr;
+      padding: 5px 10px;
+      align-items: center;
+    }
+
+    .move-row:nth-child(even) {
+      background: #2b2926;
+    }
+
+    .move-num {
+      color: #8b8987;
+      font-size: 13px;
+    }
+
+    .move-cell {
+      padding: 3px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .move-cell.active {
+      background: #4b4843;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      background: #211f1c;
+      border-top: 1px solid #35322e;
+    }
+
+    .controls button {
+      flex: 1;
+      padding: 8px 6px;
+      border: none;
+      border-radius: 4px;
+      background: #36332f;
+      color: #e6e6e6;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background: #4a4640;
+    }
   </style>
 </head>
-
 <body>
-  <canvas id="game" width="640" height="480"></canvas>
-
+  <div class="layout">
+    <canvas id="game" width="480" height="480"></canvas>
+    <div class="sidebar">
+      <div class="sidebar-header">Moves</div>
+      <div id="move-list"></div>
+      <div class="controls">
+        <button id="prev-btn">&lt;</button>
+        <button id="next-btn">&gt;</button>
+        <button id="undo-btn">Undo</button>
+      </div>
+    </div>
+  </div>
   <script src="game.js"></script>
-
 </body>
-
 </html>
