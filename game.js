@@ -1407,6 +1407,69 @@ function renderMoveList() {
         list.appendChild(row);
     }
     list.scrollTop = list.scrollHeight;
+    updateEvalBoard();
+}
+
+function evaluateBoard(b) {
+    let values = { 1: 1, 2: 5, 3: 3, 4: 3, 5: 9, 6: 0 };
+    let score = 0;
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            let piece = b[r][c];
+            if (piece > 0) {
+                score += values[piece];
+            } else if (piece < 0) {
+                score -= values[-piece];
+            }
+        }
+    }
+    return score;
+}
+
+function updateEvalBoard() {
+    let fill = document.getElementById("eval-fill");
+    let text = document.getElementById("eval-text");
+    let score = evaluateBoard(history[moveIndex]);
+    let whitePercent = 50 + score * 5;
+    let label = Math.abs(score).toFixed(1);
+
+    if (moveIndex === history.length - 1 && winner !== 0) {
+        if (winner === 1) {
+            whitePercent = 100;
+            label = "1-0";
+        } else if (winner === -1) {
+            whitePercent = 0;
+            label = "0-1";
+        } else {
+            whitePercent = 50;
+            label = "½";
+        }
+    }
+
+    if (whitePercent > 100) whitePercent = 100;
+    if (whitePercent < 0) whitePercent = 0;
+    fill.style.height = whitePercent + "%";
+
+    if (col === 1) {
+        fill.style.bottom = "0";
+        fill.style.top = "auto";
+    } else {
+        fill.style.top = "0";
+        fill.style.bottom = "auto";
+    }
+
+    text.textContent = label;
+    let whiteAhead = whitePercent >= 50;
+    text.style.color = whiteAhead ? "#403d39" : "#ffffff";
+
+    let whiteAtBottom = col === 1;
+    if (whiteAhead === whiteAtBottom) {
+        text.style.bottom = "4px";
+        text.style.top = "auto";
+    } else {
+        text.style.top = "4px";
+        text.style.bottom = "auto";
+    }
 }
 
 window.addEventListener("keydown", (e) => {
@@ -1599,6 +1662,8 @@ document.getElementById("undo-btn").addEventListener("click", () => {
     clicksToFalse();
     renderMoveList();
 });
+
+updateEvalBoard();
 
 function gameLoop() {
     if (pawnClick || rookClick || knightClick || bishopClick || kingClick || queenClick) pieceClick = true;
