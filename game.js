@@ -14,7 +14,7 @@ let promote = false;
 let num = 0;
 let moveIndex = 0;
 // Ignore it. It doesn't do much
-let col = -1;
+let col = 1;
 // 1 = white -1 = black
 let possibleMoves = 0;
 let board;
@@ -45,6 +45,8 @@ if (col === 1) {
 let history = [structuredClone(board)];
 let moves = 0; // for 50 move rule that's really 100
 let preMoves = 0; // for 50 move rule that's really 100
+
+let playerMoved = false;
 
 let difficulty = 1;
 
@@ -148,6 +150,59 @@ function evenNumberCheck(num) {
         return false;
     }
 }
+
+
+let playerTime = 5 * 60 * 1000;
+let botTime = 5 * 60 * 1000;
+let lastTick = performance.now();
+
+function updateTimer() {
+    let now = performance.now();
+    let passed = now - lastTick;
+    lastTick = now;
+    if (!playerMoved) return;
+
+    if (winner !== 0) return;
+
+    if (turn === 1 && col === 1 || turn === 2 && col === -1) {
+        playerTime -= passed;
+    } else {
+        botTime -= passed;
+    }
+
+    if (playerTime <= 0) {
+        playerTime = 0;
+        if (col === 1) {
+            winner = -1;
+        } else winner = 1;
+    }
+    if (botTime <= 0) {
+        botTime = 0;
+        if (col === 1) {
+            winner = 1;
+        } else winner = -1;
+    }
+
+    let topClock = document.getElementById("top-clock");
+    let bottomClock = document.getElementById("bottom-clock");
+    topClock.textContent = formatTime(botTime);
+    bottomClock.textContent = formatTime(playerTime);
+}
+
+function formatTime(ms) {
+    let totalSeconds = Math.ceil(ms / 1000);
+    let minutes = Math.floor(totalSeconds / 60);
+    let seconds = totalSeconds % 60;
+    return minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+}
+
+setInterval(updateTimer, 100);
+
+let topClock = document.getElementById("top-clock");
+let bottomClock = document.getElementById("bottom-clock");
+topClock.textContent = formatTime(botTime);
+bottomClock.textContent = formatTime(playerTime);
+
 
 function drawPawn(x, y, color) {
     ctx.font = (tileSize * 0.8) + "px sans-serif";
@@ -709,6 +764,7 @@ function pawnMove(r, c) {
     }
     history.push(structuredClone(board));
     moveIndex = history.length - 1;
+    playerMoved = true;
     pieceX = -1;
     pieceY = -1;
     if (r !== 0) {
@@ -860,6 +916,7 @@ function rookMove(r, c) {
     moves = preMoves;
     enPassantX = -1;
     enPassantY = -1;
+    playerMoved = true;
     pieceX = -1;
     pieceY = -1;
     if (turn === 1) {
@@ -943,6 +1000,7 @@ function knightMove(r, c) {
     moveIndex = history.length - 1;
     enPassantX = -1;
     enPassantY = -1;
+    playerMoved = true;
     pieceX = -1;
     pieceY = -1;
     if (turn === 1) {
@@ -1033,6 +1091,7 @@ function bishopMove(r, c) {
     moveIndex = history.length - 1;
     enPassantX = -1;
     enPassantY = -1;
+    playerMoved = true;
     pieceX = -1;
     pieceY = -1;
     if (turn === 1) {
@@ -1116,6 +1175,7 @@ function kingMove(r, c) {
     pKingCastle = false;
     pieceX = -1;
     pieceY = -1;
+    playerMoved = true;
     if (turn === 1) {
         turn = 2;
     } else turn = 1;
@@ -1446,7 +1506,8 @@ function startBot() {
         enPassantY: enPassantY,
         bKingCastle: bKingCastle,
         bRCastle: bRCastle,
-        bLCastle: bLCastle
+        bLCastle: bLCastle,
+        time: botTime
     };
     worker.postMessage(position);
 }
@@ -1713,6 +1774,7 @@ function gameLoop() {
         }
     }
 
+
     for (let i = 0; i < board[0].length; i++) {
         if (board[0][i] === 1 * col) {
             promote = true;
@@ -1762,6 +1824,7 @@ function gameLoop() {
     }
     if (num === 8) promote = false;
     num = 0;
+
 
     ctx.fillStyle = "rgb(25, 130, 255)";
     ctx.font = "110px sans-serif";

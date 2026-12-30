@@ -135,6 +135,22 @@
       font-weight: 700;
     }
 
+    .side-panel {
+      width: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .clock {
+      background: #262421;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+    }
+
     </style>
 </head>
 <body>
@@ -144,6 +160,10 @@
       <div id="eval-text">0.0</div>
     </div> 
     <canvas id="game" width="480" height="480"></canvas>
+    <div class="side-panel">
+      <div id="top-clock" class="clock">5:00</div>
+      <div id="bottom-clock" class="clock">5:00</div>
+    </div>
     <div class="sidebar">
       <div class="sidebar-header">Moves</div>
       <div id="move-list"></div>

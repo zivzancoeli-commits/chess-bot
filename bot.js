@@ -9,6 +9,7 @@ let enPassantY;
 let bKingCastle;
 let bRCastle;
 let bLCastle;
+let time;
 
 let moveList = [];
 
@@ -27,6 +28,7 @@ self.onmessage = function (e) {
     bKingCastle = e.data.bKingCastle;
     bRCastle = e.data.bRCastle;
     bLCastle = e.data.bLCastle;
+    time = e.data.time;
     working = false;
 }
 
@@ -549,6 +551,9 @@ function fastSearch(cBoard, depth, colr) {
         let nextBoard = structuredClone(cBoard);
         nextBoard[move.toY][move.toX] = nextBoard[move.fromY][move.fromX];
         nextBoard[move.fromY][move.fromX] = 0;
+        if (Math.abs(nextBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
+            nextBoard[move.toY][move.toX] *= 5;
+        }
 
         let score = fastSearch(nextBoard, depth - 1, colr * -1);
         if (colr === col) {
@@ -560,15 +565,64 @@ function fastSearch(cBoard, depth, colr) {
     return best;
 }
 
+function deepSearch(cBoard, depth, colr, alpha, beta, extensions) {
+    numOfPossibleMoves(colr, cBoard);
+    let moves = moveList.slice();
+    let inCheck = checkCheck(colr, cBoard);
+
+    if (moves.length === 0) {
+        if (!inCheck) return 0;
+        if (colr === col) return 100000 + depth;
+        return -100000 - depth;
+    }
+    
+    if ((inCheck || moves.length === 1) && extensions < 4) {
+        depth++;
+        extensions++;
+    }
+
+    if (depth === 0) return scoreBoard(cBoard);
+
+    let best = colr === col ? Infinity : -Infinity;
+    for (let i = 0; i < moves.length; i++) {
+        let move = moves[i];
+        let nextBoard = structuredClone(cBoard);
+        nextBoard[move.toY][move.toX] = nextBoard[move.fromY][move.fromX];
+        nextBoard[move.fromY][move.fromX] = 0;
+        if (Math.abs(nextBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
+            nextBoard[move.toY][move.toX] *= 5;
+        }
+
+        let score = deepSearch(nextBoard, depth - 1, colr * -1, alpha, beta, extensions);
+        if (colr === col) {
+            if (score < best) best = score;
+            if (best < beta) beta = best;
+        } else {
+            if (score > best) best = score;
+            if (best > alpha) alpha = best;
+        }
+        if (alpha >= beta) break;
+    }
+    return best;
+}
+
+
 function botMove() {
     numOfPossibleMoves(col * -1, board);
     let botMoves = moveList.slice();
+    let alpha = -Infinity;
     for (let i = 0; i < botMoves.length; i++) {
         let move = botMoves[i];
         let testBoard = structuredClone(board);
         testBoard[move.toY][move.toX] = testBoard[move.fromY][move.fromX];
         testBoard[move.fromY][move.fromX] = 0;
-        move.score = fastSearch(testBoard, 1, col);
+        if (Math.abs(testBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
+            testBoard[move.toY][move.toX] *= 5;
+        }
+        if (time > 60000) {
+            move.score = deepSearch(testBoard, 3, col, alpha, Infinity, 0);
+        } else move.score = fastSearch(testBoard, 1, col)
+        if (move.score > alpha) alpha = move.score;
     }
     let bestMove = botMoves[0];
     for (let i = 1; i < botMoves.length; i++) {
@@ -581,12 +635,16 @@ function botMove() {
     let captured = board[bestMove.toY][bestMove.toX] !== 0;
     board[bestMove.toY][bestMove.toX] = board[bestMove.fromY][bestMove.fromX];
     board[bestMove.fromY][bestMove.fromX] = 0;
+    let promoted = pieceType === 1 && (bestMove.toY === 0 || bestMove.toY === 7);
+    if (promoted) {
+        board[bestMove.toY][bestMove.toX] *= 5;
+    }
     enPassantX = -1;
     enPassantY = -1;
 
     let result = {
         board: board,
-        moveName: formatMove(pieceType, bestMove.fromX, bestMove.toY, bestMove.toX, captured),
+        moveName: formatMove(pieceType, bestMove.fromX, bestMove.toY, bestMove.toX, captured, promoted ? "Q" : ""),
         enPassantX: enPassantX,
         enPassantY: enPassantY,
         bKingCastle: bKingCastle,
