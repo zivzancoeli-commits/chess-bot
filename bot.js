@@ -516,6 +516,49 @@ function formatMove(pieceType, fromC, toR, toC, captured, promoLetter) {
     }
     return letters[pieceType] + (captured ? "x" : "") + target;
 }
+function scoreBoard(cBoard) {
+    let values = [0, 1, 5, 3, 3, 9, 0];
+    let score = 0;
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            let piece = cBoard[r][c];
+            if (piece * col < 0) {
+                score += values[Math.abs(piece)];
+            } else if (piece * col > 0) {
+                score -= values[Math.abs(piece)];
+            }
+        }
+    }
+    return score;
+}
+
+function fastSearch(cBoard, depth, colr) {
+    if (checkForCheckmate(colr, cBoard)) {
+        if (colr === col) return 100000 + depth;
+        return -100000 - depth;
+    }
+    if (depth === 0) return scoreBoard(cBoard);
+
+    numOfPossibleMoves(colr, cBoard);
+    let moves = moveList.slice();
+    if (moves.length === 0) return 0;
+
+    let best = colr === col ? Infinity : -Infinity;
+    for (let i = 0; i < moves.length; i++) {
+        let move = moves[i];
+        let nextBoard = structuredClone(cBoard);
+        nextBoard[move.toY][move.toX] = nextBoard[move.fromY][move.fromX];
+        nextBoard[move.fromY][move.fromX] = 0;
+
+        let score = fastSearch(nextBoard, depth - 1, colr * -1);
+        if (colr === col) {
+            if (score < best) best = score;
+        } else {
+            if (score > best) best = score;
+        }
+    }
+    return best;
+}
 
 function botMove() {
     numOfPossibleMoves(col * -1, board);
@@ -525,10 +568,7 @@ function botMove() {
         let testBoard = structuredClone(board);
         testBoard[move.toY][move.toX] = testBoard[move.fromY][move.fromX];
         testBoard[move.fromY][move.fromX] = 0;
-        move.score = 0;
-        if (checkForCheckmate(col, testBoard)) {
-            move.score += 100000;
-        }
+        move.score = fastSearch(testBoard, 1, col);
     }
     let bestMove = botMoves[0];
     for (let i = 1; i < botMoves.length; i++) {

@@ -14,7 +14,7 @@ let promote = false;
 let num = 0;
 let moveIndex = 0;
 // Ignore it. It doesn't do much
-let col = 1;
+let col = -1;
 // 1 = white -1 = black
 let possibleMoves = 0;
 let board;
@@ -1643,6 +1643,9 @@ document.getElementById("undo-btn").addEventListener("click", () => {
 });
 
 updateEvalBoard();
+if (col === -1) {
+    startBot();
+}
 
 function gameLoop() {
     if (pawnClick || rookClick || knightClick || bishopClick || kingClick || queenClick) pieceClick = true;
