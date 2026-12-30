@@ -18,29 +18,32 @@ let col = 1;
 // 1 = white -1 = black
 let possibleMoves = 0;
 let board;
-if (col === 1) {
-    board = [
-        [-2, -3, -4, -5, -6, -4, -3, -2],
-        [-1, -1, -1, -1, -1, -1, -1, -1],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [1, 1, 1, 1, 1, 1, 1, 1],
-        [2, 3, 4, 5, 6, 4, 3, 2]
-    ];
-} else {
-    board = [
-        [2, 3, 4, 6, 5, 4, 3, 2],
-        [1, 1, 1, 1, 1, 1, 1, 1],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [-1, -1, -1, -1, -1, -1, -1, -1],
-        [-2, -3, -4, -6, -5, -4, -3, -2]
-    ];
+function setupBoard() {
+    if (col === 1) {
+        board = [
+            [-2, -3, -4, -5, -6, -4, -3, -2],
+            [-1, -1, -1, -1, -1, -1, -1, -1],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [2, 3, 4, 5, 6, 4, 3, 2]
+        ];
+    } else {
+        board = [
+            [2, 3, 4, 6, 5, 4, 3, 2],
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [-1, -1, -1, -1, -1, -1, -1, -1],
+            [-2, -3, -4, -6, -5, -4, -3, -2]
+        ];
+    }
 }
+setupBoard();
 
 let history = [structuredClone(board)];
 let moves = 0; // for 50 move rule that's really 100
@@ -203,6 +206,45 @@ let bottomClock = document.getElementById("bottom-clock");
 topClock.textContent = formatTime(botTime);
 bottomClock.textContent = formatTime(playerTime);
 
+let chosenCol = 1;
+let chosenMinutes = 5;
+
+function chooseColor(c, button) {
+    chosenCol = c;
+    let buttons = document.getElementsByClassName("color-btn");
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove("selected");
+    }
+    button.classList.add("selected");
+}
+
+function chooseTime(minutes, button) {
+    chosenMinutes = minutes;
+    let buttons = document.getElementsByClassName("time-btn");
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove("selected");
+    }
+    button.classList.add("selected");
+}
+
+function startGame() {
+    col = chosenCol;
+    setupBoard();
+    history = [structuredClone(board)];
+    moveIndex = 0;
+    positions = [getPositionKey()];
+
+    playerTime = chosenMinutes * 60 * 1000;
+    botTime = chosenMinutes * 60 * 1000;
+    document.getElementById("top-clock").textContent = formatTime(botTime);
+    document.getElementById("bottom-clock").textContent = formatTime(playerTime);
+
+    document.getElementById("start-menu").style.display = "none";
+    updateEvalBoard();
+    if (col === -1) {
+        startBot();
+    }
+}
 
 function drawPawn(x, y, color) {
     ctx.font = (tileSize * 0.8) + "px sans-serif";
@@ -1704,9 +1746,6 @@ document.getElementById("undo-btn").addEventListener("click", () => {
 });
 
 updateEvalBoard();
-if (col === -1) {
-    startBot();
-}
 
 function gameLoop() {
     if (pawnClick || rookClick || knightClick || bishopClick || kingClick || queenClick) pieceClick = true;
@@ -1721,6 +1760,32 @@ function gameLoop() {
                 ctx.fillStyle = "rgb(116, 142, 85)";
             }
             ctx.fillRect(boardX + c * tileSize, r * tileSize, tileSize, tileSize);
+        }
+    }
+
+    if (moveIndex > 0) {
+        let before = history[moveIndex - 1];
+        let after = history[moveIndex];
+        ctx.fillStyle = "rgba(255, 255, 0, 0.4)";
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                if (before[r][c] !== after[r][c]) {
+                    ctx.fillRect(boardX + c * tileSize, r * tileSize, tileSize, tileSize);
+                }
+            }
+        }
+    }
+
+    for (let k = 1; k >= -1; k -= 2) {
+        if (checkCheck(k, history[moveIndex])) {
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (history[moveIndex][r][c] === 6 * k) {
+                        ctx.fillStyle = "rgba(255, 0, 0, 0.6)";
+                        ctx.fillRect(boardX + c * tileSize, r * tileSize, tileSize, tileSize);
+                    }
+                }
+            }
         }
     }
     
