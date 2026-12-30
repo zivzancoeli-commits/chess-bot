@@ -114,8 +114,20 @@ function reset() {
 
 
 
-function botMove(move) {
-    console.log(move);
+function botMove(result) {
+    board = result.board;
+    history.push(structuredClone(board));
+    moveIndex = history.length - 1;
+    moveLog.push(result.moveName);
+    enPassantX = result.enPassantX;
+    enPassantY = result.enPassantY;
+    bKingCastle = result.bKingCastle;
+    bRCastle = result.bRCastle;
+    bLCastle = result.bLCastle;
+    if (turn === 1) {
+        turn = 2;
+    } else turn = 1;
+    endMove();
 }
 
 // tilesize / 8
@@ -128,7 +140,6 @@ function oddNumberCheck(num) {
         return true;
     }
 }
-
 function evenNumberCheck(num) {
     numberEven = Number.isInteger(num / 2);
     if (numberEven) {
@@ -137,6 +148,7 @@ function evenNumberCheck(num) {
         return false;
     }
 }
+
 function drawPawn(x, y, color) {
     ctx.font = (tileSize * 0.8) + "px sans-serif";
     ctx.textAlign = "center";
@@ -1261,9 +1273,7 @@ function endMove() {
     saveState();
     renderMoveList();
     if (winner === 0) {
-        if ((col === 1 && turn === 2) || (col === -1 && turn === 1)) {
-            startBot();
-        }
+        startBot();
     }
 }
 
@@ -1763,5 +1773,6 @@ function gameLoop() {
     
     requestAnimationFrame(gameLoop);
 }
+
 
 gameLoop();
