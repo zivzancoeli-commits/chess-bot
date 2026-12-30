@@ -79,6 +79,18 @@ let playerTime = 5 * 60 * 1000;
 let botTime = 5 * 60 * 1000;
 let lastTick = performance.now();
 
+let preFromX = -1;
+let preFromY = -1;
+let preToX = -1;
+let preToY = -1;
+
+function clearPremove() {
+    preFromX = -1;
+    preFromY = -1;
+    preToX = -1;
+    preToY = -1;
+}
+
 let promoFromC = -1;
 let promoCaptured = false;
 let moveLog = [];
@@ -106,8 +118,8 @@ let worker = new Worker("bot.js");
 
 worker.onmessage = function (e) {
     let move = e.data;
-    botMove(move);
     botThinking = false;
+    botMove(move);
 };
 
 
@@ -138,6 +150,39 @@ function botMove(result) {
         turn = 2;
     } else turn = 1;
     endMove();
+    if (preToX !== -1 && winner === 0) {
+        let piece = board[preFromY][preFromX];
+        if (piece * col > 0) {
+            clicksToFalse();
+            pieceX = preFromX;
+            pieceY = preFromY;
+            pieceClick = true;
+            let type = Math.abs(piece);
+            if (type === 1) {
+                pawnClick = true;
+                pawnMove(preToY, preToX);
+            } else if (type === 2) {
+                rookClick = true;
+                rookMove(preToY, preToX)
+            } else if (type === 3) {
+                knightClick = true;
+                knightMove(preToY, preToX);
+            } else if (type === 4) {
+                bishopClick = true;
+                bishopMove(preToY, preToX);
+            } else if (type === 5) {
+                queenClick = true;
+                queenMove(preToY, preToX);
+            } else if (type === 6) {
+                kingClick = true;
+                kingMove(preToY, preToX);
+            }
+        }
+        clicksToFalse();
+        pieceX = -1;
+        pieceY = -1;
+        clearPremove();
+    }
 }
 
 // tilesize / 8
@@ -1704,6 +1749,23 @@ canvas.addEventListener("click", () => {
                 }
             }
         }
+    } else {
+        let r = Math.floor(mouseY / tileSize);
+        let c = Math.floor((mouseX - boardX) / tileSize);
+        if (r < 0 || r > 7 || c < 0 || c > 7) return;
+
+        if (preFromX === -1 || preToX !== -1) {
+            clearPremove();
+            if (board[r][c] * col > 0) {
+                preFromX = c;
+                preFromY = r;
+            }
+        } else if (r === preFromY && c === preFromX) {
+            clearPremove();
+        } else {
+            preToX = c;
+            preToY = r;
+        }
     }
 });
 
@@ -1759,6 +1821,7 @@ document.getElementById("undo-btn").addEventListener("click", () => {
     promote = false;
     pieceX = -1;
     pieceY = -1;
+    clearPremove();
     clicksToFalse();
     renderMoveList();
 });
@@ -1805,6 +1868,14 @@ function gameLoop() {
                 }
             }
         }
+    }
+
+    ctx.fillStyle = "rgba(80, 140, 255, 0.5)";
+    if (preFromX !== -1) {
+        ctx.fillRect(boardX + preFromX * tileSize, preFromY * tileSize, tileSize, tileSize);
+    }
+    if (preToX !== -1) {
+        ctx.fillRect(boardX + preToX * tileSize, preToY * tileSize, tileSize, tileSize);
     }
     
     //drawPieces
