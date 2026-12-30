@@ -530,10 +530,23 @@ function botMove() {
             move.score += 100000;
         }
     }
+    let bestMove = botMoves[0];
+    for (let i = 1; i < botMoves.length; i++) {
+        if (botMoves[i].score > bestMove.score) {
+            bestMove = botMoves[i];
+        }
+    }
+
+    let pieceType = Math.abs(board[bestMove.fromY][bestMove.fromX]);
+    let captured = board[bestMove.toY][bestMove.toX] !== 0;
+    board[bestMove.toY][bestMove.toX] = board[bestMove.fromY][bestMove.fromX];
+    board[bestMove.fromY][bestMove.fromX] = 0;
+    enPassantX = -1;
+    enPassantY = -1;
 
     let result = {
         board: board,
-        moveName: formatMove(1, 0, 2, 0, false),
+        moveName: formatMove(pieceType, bestMove.fromX, bestMove.toY, bestMove.toX, captured),
         enPassantX: enPassantX,
         enPassantY: enPassantY,
         bKingCastle: bKingCastle,

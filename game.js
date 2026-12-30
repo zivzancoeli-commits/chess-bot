@@ -1477,7 +1477,7 @@ canvas.addEventListener("mousemove", (e) => {
 
 canvas.addEventListener("click", () => {
     if (moveIndex !== history.length - 1 || winner !== 0) return;
-    if (turn === 1 || turn === 2) {
+    if (turn === 1 && col === 1 || turn === 2 && col === -1) {
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board[0].length; c++) {
                 if (mouseX > c * tileSize + boardX && mouseX < c * tileSize + boardX + tileSize && mouseY > r * tileSize && mouseY < r * tileSize + tileSize) {
