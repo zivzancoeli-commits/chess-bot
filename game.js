@@ -211,6 +211,7 @@ bottomClock.textContent = formatTime(playerTime);
 
 let chosenCol = 1;
 let chosenMinutes = 5;
+let chosenMode = 2;
 
 function chooseColor(c, button) {
     chosenCol = c;
@@ -230,8 +231,18 @@ function chooseTime(minutes, button) {
     button.classList.add("selected");
 }
 
+function chooseMode(mode, button) {
+    chosenMode = mode;
+    let buttons = document.getElementsByClassName("mode-btn");
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove("selected");
+    }
+    button.classList.add("selected");
+}
+
 function startGame() {
     col = chosenCol;
+    difficulty = chosenMode;
     setupBoard();
     history = [structuredClone(board)];
     moveIndex = 0;

@@ -619,7 +619,7 @@ function botMove() {
         if (Math.abs(testBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
             testBoard[move.toY][move.toX] *= 5;
         }
-        if (time > 60000) {
+        if (difficulty === 2 && time > 60000) {
             move.score = deepSearch(testBoard, 3, col, alpha, Infinity, 0);
         } else move.score = fastSearch(testBoard, 1, col)
         if (move.score > alpha) alpha = move.score;
