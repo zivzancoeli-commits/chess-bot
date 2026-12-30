@@ -75,6 +75,9 @@ let pieceX = -1;
 let pieceY = -1;
 let pieceClick = false;
 let positions = [getPositionKey()];
+let playerTime = 5 * 60 * 1000;
+let botTime = 5 * 60 * 1000;
+let lastTick = performance.now();
 
 let promoFromC = -1;
 let promoCaptured = false;
@@ -92,7 +95,9 @@ function saveState() {
         pLCastle: pLCastle,
         bKingCastle: bKingCastle,
         bRCastle: bRCastle,
-        bLCastle: bLCastle
+        bLCastle: bLCastle,
+        playerTime: playerTime,
+        botTime: botTime
     });
 }
 saveState();
@@ -155,9 +160,7 @@ function evenNumberCheck(num) {
 }
 
 
-let playerTime = 5 * 60 * 1000;
-let botTime = 5 * 60 * 1000;
-let lastTick = performance.now();
+
 
 function updateTimer() {
     let now = performance.now();
@@ -236,6 +239,8 @@ function startGame() {
 
     playerTime = chosenMinutes * 60 * 1000;
     botTime = chosenMinutes * 60 * 1000;
+    stateHistory = [];
+    saveState();
     document.getElementById("top-clock").textContent = formatTime(botTime);
     document.getElementById("bottom-clock").textContent = formatTime(playerTime);
 
@@ -1736,6 +1741,8 @@ document.getElementById("undo-btn").addEventListener("click", () => {
     bKingCastle = s.bKingCastle;
     bRCastle = s.bRCastle;
     bLCastle = s.bLCastle;
+    playerTime = s.playerTime;
+    botTime = s.botTime;
 
     winner = 0;
     promote = false;
