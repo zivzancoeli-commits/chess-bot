@@ -115,6 +115,34 @@ function saveState() {
 saveState();
 
 let worker = new Worker("bot.js");
+let stockFish = new Worker("stockfish-19-lite-single.js");
+let sfTurn = 1;
+
+stockFish.onmessage = function (e) {
+    let line = e.data;
+    if (!line.startsWith("info depth") || !line.includes(" score ")) return;
+
+    let parts = line.split(" ");
+    let i = parts.indexOf("score");
+    let type = parts[i + 1];
+    let value = Number(parts[i + 2]);
+    let sign = sfTurn === 1 ? 1 : -1;
+
+    if (type === "cp") {
+        let cp = value * sign;
+        setEvalBarVisuals(50 + cp / 10, (cp / 100).toFixed(1), "sf-fill", "sf-text");
+    } else {
+        let whiteMates = value > 0 ? sign === 1 : sign === -1;
+        setEvalBarVisuals(whiteMates ? 100 : 0, "M" + Math.abs(value), "sf-fill", "sf-text");
+    }
+};
+
+function updateStockfish() {
+    sfTurn = turn;
+    stockFish.postMessage("stop");
+    stockFish.postMessage("position fen " + getFEN());
+    stockFish.postMessage("go depth 15");
+}
 
 worker.onmessage = function (e) {
     let move = e.data;
@@ -302,6 +330,7 @@ function startGame() {
 
     document.getElementById("start-menu").style.display = "none";
     updateEvalBoard();
+    updateStockfish();
     if (col === -1) {
         startBot();
     }
@@ -1596,6 +1625,7 @@ function renderMoveList() {
     }
     list.scrollTop = list.scrollHeight;
     updateEvalBoard();
+    updateStockfish();
 }
 
 function startBot() {
@@ -1613,6 +1643,55 @@ function startBot() {
         time: botTime
     };
     worker.postMessage(position);
+}
+
+function getSquare(r, c) {
+    if (col === 1) return board[r][c];
+    return board[7 - r][7 - c];
+}
+
+function getFEN() {
+    let letters = ["", "p", "r", "n", "b", "q", "k"];
+    let fen = "";
+    for (let r = 0; r < 8; r++) {
+        let empty = 0;
+        for (let c = 0; c < 8; c++) {
+            let piece = getSquare(r, c);
+            if (piece === 0) {
+                empty++;
+            } else {
+                if (empty > 0) {
+                    fen += empty;
+                    empty = 0;
+                }
+                let letter = letters[Math.abs(piece)];
+                if (piece > 0) letter = letter.toUpperCase();
+                fen += letter;
+            }
+        }
+        if (empty > 0) fen += empty;
+        if (r < 7) fen += "/";
+    }
+
+    fen += turn === 1 ? " w " : " b ";
+
+    let whiteKing = col === 1 ? pKingCastle : bKingCastle;
+    let blackKing = col === 1 ? bKingCastle : pKingCastle;
+    let castle = "";
+    if (whiteKing && getSquare(7, 4) === 6 && getSquare(7, 7) === 2) castle += "K";
+    if (whiteKing && getSquare(7, 4) === 6 && getSquare(7, 0) === 2) castle += "Q";
+    if (blackKing && getSquare(0, 4) === -6 && getSquare(0, 7) === -2) castle += "k";
+    if (blackKing && getSquare(0, 4) === -6 && getSquare(0, 0) === -2) castle += "q";
+    fen += castle === "" ? "-" : castle;
+
+    if (enPassantX === -1) {
+        fen += " -";
+    } else {
+        let file = col === 1 ? enPassantX : 7 - enPassantX;
+        let rank = col === 1 ? 8 - enPassantY : enPassantY + 1;
+        fen += " " + "abcdefgh"[file] + rank;
+    }
+    return fen + " 0 1";
 }
 
 window.addEventListener("keydown", (e) => {
@@ -1827,6 +1906,7 @@ document.getElementById("undo-btn").addEventListener("click", () => {
 });
 
 updateEvalBoard();
+updateStockfish();
 
 function gameLoop() {
     if (pawnClick || rookClick || knightClick || bishopClick || kingClick || queenClick) pieceClick = true;

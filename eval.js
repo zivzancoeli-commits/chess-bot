@@ -1050,9 +1050,9 @@ function getEvalPosition() {
     return position;
 }
 
-function setEvalBarVisuals(whitePercent, label) {
-    let fill = document.getElementById("eval-fill");
-    let text = document.getElementById("eval-text");
+function setEvalBarVisuals(whitePercent, label, fillId = "eval-fill", textId = "eval-text") {
+    let fill = document.getElementById(fillId);
+    let text = document.getElementById(textId);
 
     if (whitePercent > 100) {
         whitePercent = 100;

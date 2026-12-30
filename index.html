@@ -108,7 +108,7 @@
       background: #4a4640;
     }
 
-    #eval-bar {
+    #eval-bar, #sf-bar {
       width: 28px;
       height: 100%;
       background: #403d39;
@@ -117,7 +117,7 @@
       position: relative;
     }
 
-    #eval-fill {
+    #eval-fill, #sf-fill {
       position: absolute;
       left: 0;
       width: 100%;
@@ -126,7 +126,7 @@
       transition: height 0.3s;
     }
 
-    #eval-text {
+    #eval-text, #sf-text {
       position: absolute;
       left: 0;
       width: 100%;
@@ -227,6 +227,10 @@
     </div>
   </div>
   <div class="layout">
+    <div id="sf-bar">
+      <div id="sf-fill"></div>
+      <div id="sf-text">0.0</div>
+    </div>
     <div id="eval-bar">
       <div id="eval-fill"></div>
       <div id="eval-text">0.0</div>
