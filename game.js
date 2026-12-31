@@ -1903,6 +1903,10 @@ let dragY = -1;
 
 canvas.addEventListener("pointerdown", (e) => {
     updateMouse(e);
+    if (e.button === 2) {
+        clearPremove();
+        return;
+    }
     handleClick();
     let r = Math.floor(mouseY / tileSize)
     let c = Math.floor((mouseX - boardX) / tileSize);
@@ -1911,6 +1915,10 @@ canvas.addEventListener("pointerdown", (e) => {
         dragX = c;
         dragY = r;
     }
+});
+
+canvas.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
 });
 
 window.addEventListener("pointerup", (e) => {
@@ -1948,14 +1956,6 @@ window.addEventListener("keydown", (e) => {
     renderMoveList();
 });
 
-window.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    
-    mouseX = (e.clientX - rect.left) * scaleX;
-    mouseY = (e.clientY - rect.top) * scaleY;
-});
 
 
 document.getElementById("prev-btn").addEventListener("click", () => {
