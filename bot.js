@@ -747,6 +747,10 @@ function getBookMove() {
 }
 
 function botMove() {
+    let kingCol = col === 1 ? 4 : 3;
+    if (board[0][kingCol] !== 6 * col * -1) bKingCastle = false;
+    if (board[0][7] !== 2 * col * -1) bRCastle = false;
+    if (board[0][0] !== 2 * col * -1) bLCastle = false;
     let bestMove = getBookMove();
     if (bestMove === null) {
         numOfPossibleMoves(col * -1, board);
