@@ -1942,6 +1942,39 @@ let animStart = 0;
 let animMoves = [];
 let animTime = 150;
 
+let marks = [];
+let arrows = [];
+let rightR = -1;
+let rightC = -1;
+
+function drawArrow(a) {
+    let x1 = boardX + (a.fromC + 0.5) * tileSize;
+    let y1 = (a.fromR + 0.5) * tileSize;
+    let x2 = boardX + (a.toC + 0.5) * tileSize;
+    let y2 = (a.toR + 0.5) * tileSize;
+    let angle = Math.atan2(y2 - y1, x2 - x1);
+    let head = tileSize * 0.4;
+    let endX = x2 - Math.sin(angle) * head;
+    let endY = y2 - Math.sin(angle) * head;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 170, 0, 0.8)";
+    ctx.fillStyle = "rgba(255, 170, 0, 0.8)";
+    ctx.lineWidth = tileSize * 0.18;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(endX + Math.cos(angle + Math.PI / 2) * head * 0.6, endY + Math.sin(angle + Math.PI / 2) * head * 0.6);
+    ctx.lineTo(endX + Math.cos(angle - Math.PI / 2) * head * 0.6, endY + Math.sin(angle - Math.PI / 2) * head * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
 function drawPieceAt(piece, x, y) {
     let color = piece > 0 ? "white" : "black";
     let type = Math.abs(piece);
@@ -1957,8 +1990,12 @@ canvas.addEventListener("pointerdown", (e) => {
     updateMouse(e);
     if (e.button === 2) {
         clearPremove();
+        rightR = Math.floor(mouseY / tileSize);
+        rightC = Math.floor((mouseX - boardX) / tileSize);
         return;
     }
+    marks = [];
+    arrows = [];
     handleClick();
     let r = Math.floor(mouseY / tileSize)
     let c = Math.floor((mouseX - boardX) / tileSize);
@@ -1975,6 +2012,32 @@ canvas.addEventListener("contextmenu", (e) => {
 
 window.addEventListener("pointerup", (e) => {
     updateMouse(e);
+    if (e.button === 2) {
+        let r = Math.floor(mouseY / tileSize);
+        let c = Math.floor((mouseX - boardX) / tileSize);
+        if (rightR === -1 || r < 0 || r > 7 || c < 0 || c > 7) {
+            rightR = -1;
+            return;
+        }
+        if (r === rightR && c === rightC) {
+            let found = -1;
+            for (let i = 0; i < marks.length; i++) {
+                if (marks[i].r === r && marks[i].c === c) found = i;
+            }
+            if (found !== -1) marks.splice(found, 1);
+            else marks.push({ r: r, c: c });
+        } else {
+            let found = -1;
+            for (let i = 0; i < arrows.length; i++) {
+                let a = arrows[i];
+                if (a.fromR === rightR && a.fromC === rightC && a.toR === r && a.toC === c) found = i;
+            }
+            if (found !== -1) arrows.splice(found, 1);
+            else arrows.push({ fromR: rightR, fromC: rightC, toR: r, toC: c });
+        }
+        rightR = -1;
+        return;
+    }
     if (!dragging) return;
     dragging = false;
     let r = Math.floor(mouseY / tileSize)
@@ -2132,6 +2195,11 @@ function gameLoop() {
         ctx.fillRect(boardX + preToX * tileSize, preToY * tileSize, tileSize, tileSize);
     }
 
+    ctx.fillStyle = "rgba(235, 97, 80, 0.8)";
+    for (let i = 0; i < marks.length; i++) {
+        ctx.fillRect(boardX + marks[i].c * tileSize, marks[i].r * tileSize, tileSize, tileSize);
+    }
+
     ctx.save();
     ctx.font = "bold " + (tileSize * 0.2) + "px sans-serif";
     let files = "abcdefgh";
@@ -2168,6 +2236,8 @@ function gameLoop() {
 
     if (moveIndex !== animIndex) {
         animMoves = [];
+        marks = [];
+        arrows = [];
         if (moveIndex === animIndex + 1) {
             let before = history[moveIndex - 1];
             let after = history[moveIndex];
@@ -2238,6 +2308,10 @@ function gameLoop() {
             let y = (m.fromR + (m.toR - m.fromR) * progress) * tileSize;
             drawPieceAt(m.piece, x, y);
         }
+    }
+
+    for (let i = 0; i < arrows.length; i++) {
+        drawArrow(arrows[i]);
     }
 
     // draw piece click
