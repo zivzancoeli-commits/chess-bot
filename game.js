@@ -1937,6 +1937,22 @@ let dragging = false;
 let dragX = -1;
 let dragY = -1;
 
+let animIndex = 0;
+let animStart = 0;
+let animMoves = [];
+let animTime = 150;
+
+function drawPieceAt(piece, x, y) {
+    let color = piece > 0 ? "white" : "black";
+    let type = Math.abs(piece);
+    if (type === 1) drawPawn(x, y, color);
+    else if (type === 2) drawRook(x, y, color);
+    else if (type === 3) drawKnight(x, y, color);
+    else if (type === 4) drawBishop(x, y, color);
+    else if (type === 5) drawQueen(x, y, color);
+    else if (type === 6) drawKing(x, y, color);
+}
+
 canvas.addEventListener("pointerdown", (e) => {
     updateMouse(e);
     if (e.button === 2) {
@@ -1965,6 +1981,7 @@ window.addEventListener("pointerup", (e) => {
     let c = Math.floor((mouseX - boardX) / tileSize);
     if (r === dragY && c === dragX) return;
     handleClick();
+    animIndex = moveIndex;
 });
 
 function updateMouse(e) {
@@ -2149,12 +2166,43 @@ function gameLoop() {
         shownBoard[preFromY][preFromX] = 0;
     }
 
+    if (moveIndex !== animIndex) {
+        animMoves = [];
+        if (moveIndex === animIndex + 1) {
+            let before = history[moveIndex - 1];
+            let after = history[moveIndex];
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (after[r][c] === 0 || after[r][c] === before[r][c]) continue;
+                    for (let r2 = 0; r2 < 8; r2++) {
+                        for (let c2 = 0; c2 < 8; c2++) {
+                            if (before[r2][c2] === after[r][c] && after[r2][c2] === 0) {
+                                animMoves.push({ fromR: r2, fromC: c2, toR: r, toC: c, piece: after[r][c] });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        animIndex = moveIndex;
+        animStart = performance.now();
+    }
+    let progress = (performance.now() - animStart) / animTime;
+    let animating = progress < 1 && animMoves.length > 0;
+
     //drawPieces
     for (let r = 0; r < shownBoard.length; r++) {
         for (let c = 0; c < shownBoard[0].length; c++) {
             let xPos = c * tileSize + boardX;
             let yPos = r * tileSize;
             if (dragging && r === dragY && c === dragX) continue;
+            let skip = false;
+            if (animating) {
+                for (let i = 0; i < animMoves.length; i++) {
+                    if (animMoves[i].toR === r && animMoves[i].toC === c) skip = true;
+                }
+            }
+            if (skip) continue;
             if (shownBoard[r][c] === 1) {
                 drawPawn(xPos, yPos, "white");
             } else if (shownBoard[r][c] === -1) {
@@ -2183,6 +2231,15 @@ function gameLoop() {
         }
     }
     
+    if (animating) {
+        for (let i = 0; i < animMoves.length; i++) {
+            let m = animMoves[i];
+            let x = boardX + (m.fromC + (m.toC - m.fromC) * progress) * tileSize;
+            let y = (m.fromR + (m.toR - m.fromR) * progress) * tileSize;
+            drawPieceAt(m.piece, x, y);
+        }
+    }
+
     // draw piece click
     if (pieceX !== -1 && pieceY !== -1) {
         if (pawnClick) {
