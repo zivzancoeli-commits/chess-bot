@@ -775,6 +775,11 @@ function botMove() {
 
     let pieceType = Math.abs(board[bestMove.fromY][bestMove.fromX]);
     let captured = board[bestMove.toY][bestMove.toX] !== 0;
+    let enPassantCapture = pieceType === 1 && bestMove.toX !== bestMove.fromX && board[bestMove.toY][bestMove.toX] === 0;
+    if (enPassantCapture) {
+        board[bestMove.fromY][bestMove.toX] = 0;
+        captured = true;
+    }
     board[bestMove.toY][bestMove.toX] = board[bestMove.fromY][bestMove.fromX];
     board[bestMove.fromY][bestMove.fromX] = 0;
     let promoted = pieceType === 1 && (bestMove.toY === 0 || bestMove.toY === 7);
@@ -791,8 +796,13 @@ function botMove() {
         }
         bKingCastle = false;
     }
-    enPassantX = -1;
-    enPassantY = -1;
+    if (pieceType === 1 && Math.abs(bestMove.toY - bestMove.fromY) === 2) {
+        enPassantX = bestMove.toX;
+        enPassantY = bestMove.fromY + 1;
+    } else {
+        enPassantX = -1;
+        enPassantY = -1;
+    }
 
     let result = {
         board: board,
