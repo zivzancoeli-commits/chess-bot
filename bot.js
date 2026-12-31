@@ -1,3 +1,10 @@
+importScripts("polyglot-keys.js");
+
+let book = null;
+fetch("gm2001.bin").then(r => r.arrayBuffer()).then(buf => {
+    book = new DataView(buf);
+});
+
 let possibleMoves = 0;
 let working = false;
 let board;
@@ -509,6 +516,10 @@ function squareName(r, c) {
     return file + rank;
 }
 function formatMove(pieceType, fromC, toR, toC, captured, promoLetter) {
+    if (pieceType === 6 && Math.abs(toC - fromC) === 2) {
+        let kingSide = col === 1 ? toC > fromC : toC < fromC;
+        return kingSide ? "O-O" : "O-O-O";
+    }
     let letters = { 1: "", 2: "R", 3: "N", 4: "B", 5: "Q", 6: "K" };
     let target = squareName(toR, toC);
     if (pieceType === 1) {
@@ -606,28 +617,159 @@ function deepSearch(cBoard, depth, colr, alpha, beta, extensions) {
     return best;
 }
 
+function getSquare(r, c) {
+    if (col === 1) return board[r][c];
+    return board[7 - r][7 - c];
+}
+
+function polyglotKey() {
+    let key = 0n;
+
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            let piece = getSquare(r, c);
+            if (piece === 0) continue;
+            let type = Math.abs(piece);
+            let kind;
+            if (type === 1) kind = 0;
+            else if (type === 3) kind = 2;
+            else if (type === 4) kind = 4;
+            else if (type === 2) kind = 6;
+            else if (type === 5) kind = 8;
+            else kind = 10;
+            if (piece > 0) kind++;
+            key ^= POLYGLOT_RANDOM[64 * kind + 8 * (7 - r) + c];
+        }
+    }
+
+    let whiteKingHome = getSquare(7, 4) === 6;
+    let blackKingHome = getSquare(0, 4) === -6;
+    if (col === -1 && !bKingCastle) whiteKingHome = false;
+    if (col === 1 && !bKingCastle) blackKingHome = false;
+
+    if (whiteKingHome && getSquare(7, 7) === 2) key ^= POLYGLOT_RANDOM[768];
+    if (whiteKingHome && getSquare(7, 0) === 2) key ^= POLYGLOT_RANDOM[769];
+    if (blackKingHome && getSquare(0, 7) === -2) key ^= POLYGLOT_RANDOM[770];
+    if (blackKingHome && getSquare(0, 0) === -2) key ^= POLYGLOT_RANDOM[771];
+
+    if (enPassantX !== -1) {
+        let file = col === 1 ? enPassantX : 7 - enPassantX;
+        let pawnRow = turn === 2 ? 4 : 3;
+        let pawn = turn === 1 ? 1 : -1;
+        let nextTo = false;
+        if (file > 0 && getSquare(pawnRow, file - 1) === pawn) nextTo = true;
+        if (file < 7 && getSquare(pawnRow, file + 1) === pawn) nextTo = true;
+        if (nextTo) key ^= POLYGLOT_RANDOM[772 + file];
+    }
+
+    if (turn === 1) key ^= POLYGLOT_RANDOM[780];
+    return key;
+}
+
+function getBookMove() {
+    if (book === null) return null;
+    let key = polyglotKey();
+
+    let low = 0;
+    let high = book.byteLength / 16 - 1;
+    let found = -1;
+    while (low <= high) {
+        let mid = Math.floor((low + high) / 2);
+        let k = book.getBigUint64(mid * 16, false);
+        if (k === key) {
+            found = mid;
+            break;
+        } else if (k < key) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    if (found === -1) return null;
+
+    while (found > 0 && book.getBigUint64((found - 1) * 16, false) === key) {
+        found--;
+    }
+
+    let moves = [];
+    let weights = [];
+    let total = 0;
+    let i = found;
+    while (i < book.byteLength / 16 && book.getBigUint64(i * 16, false) === key) {
+        let weight = book.getUint16(i * 16 + 10, false);
+        moves.push(book.getUint16(i * 16 + 8, false));
+        weights.push(weight);
+        total += weight;
+        i++;
+    }
+    if (total === 0) return null;
+
+    let pick = Math.random() * total;
+    let chosen = moves[moves.length - 1];
+    for (let j = 0; j < moves.length; j++) {
+        pick -= weights[j];
+        if (pick < 0) {
+            chosen = moves[j];
+            break;
+        }
+    }
+
+    let toFile = chosen & 7;
+    let toRow = (chosen >> 3) & 7;
+    let fromFile = (chosen >> 6) & 7;
+    let fromRow = (chosen >> 9) & 7;
+
+    let fromY = 7 - fromRow;
+    let fromX = fromFile;
+    let toY = 7 - toRow;
+    let toX = toFile;
+
+    if (Math.abs(getSquare(fromY, fromX)) === 6 && Math.abs(toX - fromX) >= 3) {
+        if (toX > fromX) toX = fromX + 2;
+        else toX = fromX - 2;
+    }
+
+    if (col === -1) {
+        fromY = 7 - fromY;
+        fromX = 7 - fromX;
+        toX = 7 - toX;
+        toY = 7 - toY;
+    }
+    
+    numOfPossibleMoves(col * -1, board);
+    for (let j = 0; j < moveList.length; j++) {
+        let m = moveList[j];
+        if (m.fromY === fromY && m.fromX === fromX && m.toY === toY && m.toX === toX) {
+            return m;
+        }
+    }
+    return null;
+}
 
 function botMove() {
-    numOfPossibleMoves(col * -1, board);
-    let botMoves = moveList.slice();
-    let alpha = -Infinity;
-    for (let i = 0; i < botMoves.length; i++) {
-        let move = botMoves[i];
-        let testBoard = structuredClone(board);
-        testBoard[move.toY][move.toX] = testBoard[move.fromY][move.fromX];
-        testBoard[move.fromY][move.fromX] = 0;
-        if (Math.abs(testBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
-            testBoard[move.toY][move.toX] *= 5;
+    let bestMove = getBookMove();
+    if (bestMove === null) {
+        numOfPossibleMoves(col * -1, board);
+        let botMoves = moveList.slice();
+        let alpha = -Infinity;
+        for (let i = 0; i < botMoves.length; i++) {
+            let move = botMoves[i];
+            let testBoard = structuredClone(board);
+            testBoard[move.toY][move.toX] = testBoard[move.fromY][move.fromX];
+            testBoard[move.fromY][move.fromX] = 0;
+            if (Math.abs(testBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
+                testBoard[move.toY][move.toX] *= 5;
+            }
+            if (difficulty === 2 && time > 60000) {
+                move.score = deepSearch(testBoard, 3, col, alpha, Infinity, 0);
+            } else move.score = fastSearch(testBoard, 1, col)
+            if (move.score > alpha) alpha = move.score;
         }
-        if (difficulty === 2 && time > 60000) {
-            move.score = deepSearch(testBoard, 3, col, alpha, Infinity, 0);
-        } else move.score = fastSearch(testBoard, 1, col)
-        if (move.score > alpha) alpha = move.score;
-    }
-    let bestMove = botMoves[0];
-    for (let i = 1; i < botMoves.length; i++) {
-        if (botMoves[i].score > bestMove.score) {
-            bestMove = botMoves[i];
+        bestMove = botMoves[0]
+        for (let i = 1; i < botMoves.length; i++) {
+            if (botMoves[i].score > bestMove.score) {
+                bestMove = botMoves[i];
+            }
         }
     }
 
@@ -638,6 +780,16 @@ function botMove() {
     let promoted = pieceType === 1 && (bestMove.toY === 0 || bestMove.toY === 7);
     if (promoted) {
         board[bestMove.toY][bestMove.toX] *= 5;
+    }
+    if (pieceType === 6 && Math.abs(bestMove.toX - bestMove.fromX) === 2) {
+        if (bestMove.toX > bestMove.fromX) {
+            board[bestMove.fromY][bestMove.toX - 1] = board[bestMove.fromY][7];
+            board[bestMove.fromY][7] = 0;
+        } else {
+            board[bestMove.fromY][bestMove.toX + 1] = board[bestMove.fromY][0];
+            board[bestMove.fromY][0] = 0;
+        }
+        bKingCastle = false;
     }
     enPassantX = -1;
     enPassantY = -1;
