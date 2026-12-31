@@ -1897,6 +1897,40 @@ function handleClick() {
     }
 }
 
+function updateCaptured() {
+    let b = history[moveIndex];
+    let start = [0, 8, 2, 2, 2, 1];
+    let symbols = ["", "\u265F", "\u265C", "\u265E", "\u265D", "\u265B"];
+    let values = [0, 1, 5, 3, 3, 9];
+    let order = [1, 3, 4, 2, 5];
+    let whiteText = "";
+    let blackText = "";
+    let material = 0;
+
+    for (let i = 0; i < order.length; i++) {
+        let p = order[i];
+        let whiteCount = 0;
+        let blackCount = 0;
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                if (b[r][c] === p) whiteCount++;
+                if (b[r][c] === -p) blackCount++;
+            }
+        }
+        material += (whiteCount - blackCount) * values[p];
+        for (let j = blackCount; j < start[p]; j++) whiteText += symbols[p];
+        for (let j = whiteCount; j < start[p]; j++) blackText += symbols[p];
+    }
+
+    if (material > 0) whiteText += " +" + material;
+    if (material < 0) blackText += " +" + (-material);
+
+    let playerText = col === 1 ? whiteText : blackText;
+    let botText = col === 1 ? blackText : whiteText;
+    document.getElementById("top-captured").textContent = botText;
+    document.getElementById("bottom-captured").textContent = playerText;
+}
+
 let dragging = false;
 let dragX = -1;
 let dragY = -1;
@@ -2029,6 +2063,7 @@ updateEvalBoard();
 updateStockfish();
 
 function gameLoop() {
+    updateCaptured();
     if (pawnClick || rookClick || knightClick || bishopClick || kingClick || queenClick) pieceClick = true;
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);

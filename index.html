@@ -152,6 +152,14 @@
       text-align: center;
     }
 
+    .captured {
+      color: #bababa;
+      font-size: 16px;
+      min-height: 22px;
+      margin: 4px 0;
+      word-break: break-all;
+    }
+
     #start-menu {
       position: fixed;
       top: 0;
@@ -237,6 +245,10 @@
         flex: 1;
       }
 
+      .side-panel > div {
+        flex: 1;
+      }
+
       .sidebar {
         width: 100%;
         height: 220px;
@@ -280,8 +292,16 @@
     </div> 
     <canvas id="game" width="480" height="480"></canvas>
     <div class="side-panel">
-      <div id="top-clock" class="clock">5:00</div>
-      <div id="bottom-clock" class="clock">5:00</div>
+
+      <div>
+        <div id="top-clock" class="clock">5:00</div>
+        <div id="top-captured" class="captured"></div>
+      </div>
+      <div>
+        <div id="bottom-captured" class="captured"></div>
+        <div id="bottom-clock" class="clock">5:00</div>
+      </div>
+
     </div>
     <div class="sidebar">
       <div class="sidebar-header">Moves</div>
