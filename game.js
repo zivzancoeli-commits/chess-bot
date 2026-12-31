@@ -1,6 +1,8 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+
+
 let tileSize = (canvas.height / 8);
 let boardSize = tileSize * 8;
 // let boardX = (canvas.width - boardSize) / 2;
@@ -136,6 +138,26 @@ stockFish.onmessage = function (e) {
         setEvalBarVisuals(whiteMates ? 100 : 0, "M" + Math.abs(value), "sf-fill", "sf-text");
     }
 };
+
+let moveSound = new Audio("sounds/move.mp3");
+let captureSound = new Audio("sounds/capture.mp3");
+let checkSound = new Audio("sounds/check.mp3");
+let gameOverSound = new Audio("sounds/gameover.mp3");
+
+function playSound(sound) {
+    sound.currentTime = 0;
+    sound.play();
+}
+
+function countPieces(b) {
+    let count = 0;
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            if (b[r][c] !== 0) count++;
+        }
+    }
+    return count;
+}
 
 function updateStockfish() {
     sfTurn = turn;
@@ -1483,6 +1505,16 @@ function endMove() {
     }
     saveState();
     renderMoveList();
+    let sideToMove = turn === 1 ? 1 : -1;
+    if (winner !== 0) {
+        playSound(gameOverSound);
+    } else if (checkCheck(sideToMove, board)) {
+        playSound(checkSound);
+    } else if (countPieces(board) < countPieces(history[history.length - 2])) {
+        playSound(captureSound);
+    } else {
+        playSound(moveSound);
+    }
     if (winner === 0 && (turn === 1 && col === -1 || turn === 2 && col === 1)) {
         startBot();
     }
