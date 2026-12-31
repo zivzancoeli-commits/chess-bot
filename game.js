@@ -2038,7 +2038,7 @@ function gameLoop() {
         }
     }
 
-    ctx.fillStyle = "rgba(80, 140, 255, 0.5)";
+    ctx.fillStyle = "rgba(255, 255, 0, 0.3)";
     if (preFromX !== -1) {
         ctx.fillRect(boardX + preFromX * tileSize, preFromY * tileSize, tileSize, tileSize);
     }
@@ -2046,35 +2046,42 @@ function gameLoop() {
         ctx.fillRect(boardX + preToX * tileSize, preToY * tileSize, tileSize, tileSize);
     }
     
+    let shownBoard = history[moveIndex];
+    if (preToX !== -1 && moveIndex === history.length - 1) {
+        shownBoard = structuredClone(shownBoard);
+        shownBoard[preToY][preToX] = shownBoard[preFromY][preFromX];
+        shownBoard[preFromY][preFromX] = 0;
+    }
+
     //drawPieces
-    for (let r = 0; r < history[moveIndex].length; r++) {
-        for (let c = 0; c < history[moveIndex][0].length; c++) {
+    for (let r = 0; r < shownBoard.length; r++) {
+        for (let c = 0; c < shownBoard[0].length; c++) {
             let xPos = c * tileSize + boardX;
             let yPos = r * tileSize;
             if (dragging && r === dragY && c === dragX) continue;
-            if (history[moveIndex][r][c] === 1) {
+            if (shownBoard[r][c] === 1) {
                 drawPawn(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -1) {
+            } else if (shownBoard[r][c] === -1) {
                 drawPawn(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 2) {
+            } else if (shownBoard[r][c] === 2) {
                 drawRook(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -2) {
+            } else if (shownBoard[r][c] === -2) {
                 drawRook(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 3) {
+            } else if (shownBoard[r][c] === 3) {
                 drawKnight(xPos, yPos, "white")
-            } else if (history[moveIndex][r][c] === - 3) {
+            } else if (shownBoard[r][c] === - 3) {
                 drawKnight(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 4) {
+            } else if (shownBoard[r][c] === 4) {
                 drawBishop(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -4) {
+            } else if (shownBoard[r][c] === -4) {
                 drawBishop(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 5) {
+            } else if (shownBoard[r][c] === 5) {
                 drawQueen(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -5) {
+            } else if (shownBoard[r][c] === -5) {
                 drawQueen(xPos, yPos, "black");
-            } else if (history[moveIndex][r][c] === 6) {
+            } else if (shownBoard[r][c] === 6) {
                 drawKing(xPos, yPos, "white");
-            } else if (history[moveIndex][r][c] === -6) {
+            } else if (shownBoard[r][c] === -6) {
                 drawKing(xPos, yPos, "black");
             }
         }
