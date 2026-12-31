@@ -282,6 +282,8 @@ function updateTimer() {
     let now = performance.now();
     let passed = now - lastTick;
     lastTick = now;
+    document.getElementById("top-clock").classList.toggle("low", botTime < 10000)
+    document.getElementById("bottom-clock").classList.toggle("low", playerTime < 10000);
     if (!playerMoved) return;
 
     if (winner !== 0) return;
