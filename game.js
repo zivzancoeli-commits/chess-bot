@@ -2077,6 +2077,33 @@ function gameLoop() {
     if (preToX !== -1) {
         ctx.fillRect(boardX + preToX * tileSize, preToY * tileSize, tileSize, tileSize);
     }
+
+    ctx.save();
+    ctx.font = "bold " + (tileSize * 0.2) + "px sans-serif";
+    let files = "abcdefgh";
+    for (let i = 0; i < 8; i++) {
+        let file = col === 1 ? files[i] : files[7 - i];
+        let rank = col === 1 ? 8 - i : i + 1;
+
+        if (i % 2 === 0) {
+            ctx.fillStyle = "rgb(116, 142, 85)";
+        } else {
+            ctx.fillStyle = "rgb(235, 236, 211)";
+        }
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(rank, boardX + 3, i * tileSize + 2);
+        
+        if (i % 2 === 1) {
+            ctx.fillStyle = "rgb(116, 142, 85)";
+        } else {
+            ctx.fillStyle = "rgb(235, 236, 211)";
+        }
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(file, boardX + (i + 1) * tileSize - 3, 8 * tileSize - 2);
+    }
+    ctx.restore();
     
     let shownBoard = history[moveIndex];
     if (preToX !== -1 && moveIndex === history.length - 1) {
