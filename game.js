@@ -316,6 +316,25 @@ function chooseMode(mode, button) {
 function startGame() {
     col = chosenCol;
     difficulty = chosenMode;
+    winner = 0;
+    turn = 1;
+    moves = 0;
+    moveLog = [];
+    pKingCastle = true;
+    pRCastle = true;
+    pLCastle = true;
+    bKingCastle = true;
+    bRCastle = true;
+    bLCastle = true;
+    enPassantX = -1;
+    enPassantY = -1;
+    promote = false;
+    playerMoved = false;
+    pieceX = -1;
+    pieceY = -1;
+    clicksToFalse();
+    clearPremove();
+    renderMoveList();
     setupBoard();
     history = [structuredClone(board)];
     moveIndex = 0;
@@ -1903,6 +1922,11 @@ document.getElementById("undo-btn").addEventListener("click", () => {
     clearPremove();
     clicksToFalse();
     renderMoveList();
+});
+
+document.getElementById("new-btn").addEventListener("click", () => {
+    if (botThinking) return;
+    document.getElementById("start-menu").style.display = "flex";
 });
 
 updateEvalBoard();
