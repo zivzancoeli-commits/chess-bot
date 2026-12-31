@@ -545,6 +545,26 @@ function scoreBoard(cBoard) {
     return score;
 }
 
+function makeMove(cBoard, move) {
+    let nextBoard = structuredClone(cBoard);
+    let piece = nextBoard[move.fromY][move.fromX];
+    nextBoard[move.toY][move.toX] = piece;
+    nextBoard[move.fromY][move.fromX] = 0;
+    if (Math.abs(piece) === 1 && (move.toY === 0 || move.toY === 7)) {
+        nextBoard[move.toY][move.toX] *= 5;
+    }
+    if (Math.abs(piece) === 6 && Math.abs(move.toX - move.fromX) === 2) {
+        if (move.toX > move.fromX) {
+            nextBoard[move.fromY][move.toX - 1] = nextBoard[move.fromY][7];
+            nextBoard[move.fromY][7] = 0;
+        } else {
+            nextBoard[move.fromY][move.toX + 1] = nextBoard[move.fromY][0];
+            nextBoard[move.fromY][0] = 0;
+        }
+    }
+    return nextBoard;
+}
+
 function fastSearch(cBoard, depth, colr) {
     if (checkForCheckmate(colr, cBoard)) {
         if (colr === col) return 100000 + depth;
@@ -559,12 +579,7 @@ function fastSearch(cBoard, depth, colr) {
     let best = colr === col ? Infinity : -Infinity;
     for (let i = 0; i < moves.length; i++) {
         let move = moves[i];
-        let nextBoard = structuredClone(cBoard);
-        nextBoard[move.toY][move.toX] = nextBoard[move.fromY][move.fromX];
-        nextBoard[move.fromY][move.fromX] = 0;
-        if (Math.abs(nextBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
-            nextBoard[move.toY][move.toX] *= 5;
-        }
+        let nextBoard = makeMove(cBoard, move);
 
         let score = fastSearch(nextBoard, depth - 1, colr * -1);
         if (colr === col) {
@@ -597,12 +612,7 @@ function deepSearch(cBoard, depth, colr, alpha, beta, extensions) {
     let best = colr === col ? Infinity : -Infinity;
     for (let i = 0; i < moves.length; i++) {
         let move = moves[i];
-        let nextBoard = structuredClone(cBoard);
-        nextBoard[move.toY][move.toX] = nextBoard[move.fromY][move.fromX];
-        nextBoard[move.fromY][move.fromX] = 0;
-        if (Math.abs(nextBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
-            nextBoard[move.toY][move.toX] *= 5;
-        }
+        let nextBoard = makeMove(cBoard, move);
 
         let score = deepSearch(nextBoard, depth - 1, colr * -1, alpha, beta, extensions);
         if (colr === col) {
@@ -758,12 +768,7 @@ function botMove() {
         let alpha = -Infinity;
         for (let i = 0; i < botMoves.length; i++) {
             let move = botMoves[i];
-            let testBoard = structuredClone(board);
-            testBoard[move.toY][move.toX] = testBoard[move.fromY][move.fromX];
-            testBoard[move.fromY][move.fromX] = 0;
-            if (Math.abs(testBoard[move.toY][move.toX]) === 1 && (move.toY === 0 || move.toY === 7)) {
-                testBoard[move.toY][move.toX] *= 5;
-            }
+            let testBoard = makeMove(board, move);
             if (difficulty === 2 && time > 60000) {
                 move.score = deepSearch(testBoard, 3, col, alpha, Infinity, 0);
             } else move.score = fastSearch(testBoard, 1, col)
