@@ -1954,7 +1954,7 @@ function drawArrow(a) {
     let y2 = (a.toR + 0.5) * tileSize;
     let angle = Math.atan2(y2 - y1, x2 - x1);
     let head = tileSize * 0.4;
-    let endX = x2 - Math.sin(angle) * head;
+    let endX = x2 - Math.cos(angle) * head;
     let endY = y2 - Math.sin(angle) * head;
 
     ctx.save();
