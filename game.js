@@ -233,6 +233,27 @@ function botMove(result) {
         pieceY = -1;
         clearPremove();
     }
+    if (preFromX !== -1 && preToX === -1) {
+        let piece = board[preFromY][preFromX];
+        let x = preFromX;
+        let y = preFromY;
+        clearPremove();
+        if (piece * col > 0 && winner === 0) {
+            clicksToFalse();
+            pieceX = x;
+            pieceY = y;
+            pieceClick = true;
+            let type = Math.abs(piece);
+            if (type === 1) pawnClick = true;
+            else if (type === 2) rookClick = true;
+            else if (type === 3) knightClick = true;
+            else if (type === 4) bishopClick = true;
+            else if (type === 5) queenClick = true;
+            else if (type === 6) kingClick = true;
+        } else {
+            dragging = false;
+        }
+    }
 }
 
 // tilesize / 8
@@ -2015,7 +2036,7 @@ function gameLoop() {
     if (moveIndex > 0) {
         let before = history[moveIndex - 1];
         let after = history[moveIndex];
-        ctx.fillStyle = "rgba(255, 255, 0, 0.4)";
+        ctx.fillStyle = "rgba(255, 255, 0, 0.3)";
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
                 if (before[r][c] !== after[r][c]) {
