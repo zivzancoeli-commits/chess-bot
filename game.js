@@ -1464,7 +1464,7 @@ function endMove() {
     }
     saveState();
     renderMoveList();
-    if (winner === 0) {
+    if (winner === 0 && (turn === 1 && col === -1 || turn === 2 && col === 1)) {
         startBot();
     }
 }
@@ -1869,7 +1869,7 @@ document.getElementById("next-btn").addEventListener("click", () => {
 });
 
 document.getElementById("undo-btn").addEventListener("click", () => {
-    if (promote || history.length <= 1) return;
+    if (promote || history.length <= 1 || botThinking) return;
 
     let steps = history.length >= 3 ? 2 : 1;
     for (let i = 0; i < steps; i++) {
