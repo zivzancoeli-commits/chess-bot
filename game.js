@@ -1929,6 +1929,11 @@ document.getElementById("new-btn").addEventListener("click", () => {
     document.getElementById("start-menu").style.display = "flex";
 });
 
+document.getElementById("resign-btn").addEventListener("click", () => {
+    if (winner !== 0 || botThinking) return;
+    winner = col * -1;
+});
+
 updateEvalBoard();
 updateStockfish();
 
