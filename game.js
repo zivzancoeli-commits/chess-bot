@@ -1901,7 +1901,8 @@ let dragging = false;
 let dragX = -1;
 let dragY = -1;
 
-canvas.addEventListener("mousedown", () => {
+canvas.addEventListener("pointerdown", (e) => {
+    updateMouse(e);
     handleClick();
     let r = Math.floor(mouseY / tileSize)
     let c = Math.floor((mouseX - boardX) / tileSize);
@@ -1912,7 +1913,8 @@ canvas.addEventListener("mousedown", () => {
     }
 });
 
-window.addEventListener("mouseup", () => {
+window.addEventListener("pointerup", (e) => {
+    updateMouse(e);
     if (!dragging) return;
     dragging = false;
     let r = Math.floor(mouseY / tileSize)
@@ -1921,6 +1923,15 @@ window.addEventListener("mouseup", () => {
     handleClick();
 });
 
+function updateMouse(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    mouseX = (e.clientX - rect.left) * scaleX;
+    mouseY = (e.clientY - rect.top) * scaleY;
+}
+
+window.addEventListener("pointermove", updateMouse);
 
 window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" && moveIndex > 0) {
