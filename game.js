@@ -1745,31 +1745,8 @@ function getFEN() {
     return fen + " 0 1";
 }
 
-window.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft" && moveIndex > 0) {
-        moveIndex--;
-        clicksToFalse();
-    } else if (e.key === "ArrowRight" && moveIndex < history.length - 1) {
-        moveIndex++;
-        clicksToFalse();
-    } else if (e.key === "ArrowUp") {
-        moveIndex = 0;
-    } else if (e.key === "ArrowDown") {
-        moveIndex = history.length - 1;
-    }
-    renderMoveList();
-});
 
-canvas.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    
-    mouseX = (e.clientX - rect.left) * scaleX;
-    mouseY = (e.clientY - rect.top) * scaleY;
-});
-
-canvas.addEventListener("click", () => {
+function handleClick() {
     if (moveIndex !== history.length - 1 || winner !== 0) return;
     if (turn === 1 && col === 1 || turn === 2 && col === -1) {
         for (let r = 0; r < board.length; r++) {
@@ -1897,7 +1874,57 @@ canvas.addEventListener("click", () => {
             preToY = r;
         }
     }
+}
+
+let dragging = false;
+let dragX = -1;
+let dragY = -1;
+
+canvas.addEventListener("mousedown", () => {
+    handleClick();
+    let r = Math.floor(mouseY / tileSize)
+    let c = Math.floor((mouseX - boardX) / tileSize);
+    if (pieceX === c && pieceY === r || preFromX === c && preFromY === r && preToX === -1) {
+        dragging = true;
+        dragX = c;
+        dragY = r;
+    }
 });
+
+window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    let r = Math.floor(mouseY / tileSize)
+    let c = Math.floor((mouseX - boardX) / tileSize);
+    if (r === dragY && c === dragX) return;
+    handleClick();
+});
+
+
+window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" && moveIndex > 0) {
+        moveIndex--;
+        clicksToFalse();
+    } else if (e.key === "ArrowRight" && moveIndex < history.length - 1) {
+        moveIndex++;
+        clicksToFalse();
+    } else if (e.key === "ArrowUp") {
+        moveIndex = 0;
+    } else if (e.key === "ArrowDown") {
+        moveIndex = history.length - 1;
+    }
+    renderMoveList();
+});
+
+window.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    
+    mouseX = (e.clientX - rect.left) * scaleX;
+    mouseY = (e.clientY - rect.top) * scaleY;
+});
+
 
 document.getElementById("prev-btn").addEventListener("click", () => {
     if (moveIndex > 0) {
@@ -2024,6 +2051,7 @@ function gameLoop() {
         for (let c = 0; c < history[moveIndex][0].length; c++) {
             let xPos = c * tileSize + boardX;
             let yPos = r * tileSize;
+            if (dragging && r === dragY && c === dragX) continue;
             if (history[moveIndex][r][c] === 1) {
                 drawPawn(xPos, yPos, "white");
             } else if (history[moveIndex][r][c] === -1) {
@@ -2067,6 +2095,20 @@ function gameLoop() {
         } else if (kingClick) {
             kingClicking(pieceX, pieceY, true, col);
         }
+    }
+
+    if (dragging) {
+        let piece = board[dragY][dragX];
+        let color = piece > 0 ? "white" : "black";
+        let x = mouseX - tileSize / 2;
+        let y = mouseY - tileSize / 2;
+        let type = Math.abs(piece);
+        if (type === 1) drawPawn(x, y, color)
+        else if (type === 2) drawRook(x, y, color)
+        else if (type === 3) drawKnight(x, y, color)
+        else if (type === 4) drawBishop(x, y, color)
+        else if (type === 5) drawQueen(x, y, color)
+        else if (type === 6) drawKing(x, y, color)
     }
 
 
