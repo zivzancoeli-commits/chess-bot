@@ -139,6 +139,92 @@ stockFish.onmessage = function (e) {
     }
 };
 
+let reviewer = new Worker("stockfish-19-lite-single.js");
+let reviewScores = [];
+let reviewMarks = [];
+let reviewIndex = 0;
+let reviewing = false;
+let lastScore = 0;
+
+function reviewFEN(b, t) {
+    let saved = [board, turn, enPassantX, pKingCastle, bKingCastle];
+    board = b;
+    turn = t;
+    enPassantX = -1;
+    pKingCastle = true;
+    bKingCastle = true;
+    let fen = getFEN();
+    board = saved[0];
+    turn = saved[1];
+    enPassantX = saved[2];
+    pKingCastle = saved[3];
+    bKingCastle = saved[4];
+    return fen;
+}
+
+function reviewNext() {
+    let btn = document.getElementById("review-btn");
+    if (reviewIndex >= history.length) {
+        finishReview();
+        btn.textContent = "Review";
+        reviewing = false;
+        return;
+    }
+    btn.textContent = "Reviewing " + reviewIndex + "/" + (history.length - 1);
+    lastScore = 0;
+    let t = reviewIndex % 2 === 0 ? 1 : 2;
+    reviewer.postMessage("position fen " + reviewFEN(history[reviewIndex], t));
+    reviewer.postMessage("go depth 10");
+}
+
+reviewer.onmessage = function (e) {
+    let line = e.data;
+    let sign = reviewIndex % 2 === 0 ? 1 : -1;
+
+    if (line.startsWith("info") && line.includes(" score ")) {
+        let parts = line.split(" ");
+        let i = parts.indexOf("score");
+        let type = parts[i + 1];
+        let value = Number(parts[i + 2]);
+        if (type === "cp") {
+            lastScore = value * sign;
+        } else if (value > 0) {
+            lastScore = 10000 * sign;
+        } else {
+            lastScore = -10000 * sign;
+        }
+    }
+
+    if (line.startsWith("bestmove")) {
+        reviewScores.push(lastScore);
+        reviewIndex++;
+        reviewNext();
+    }
+};
+
+function finishReview() {
+    reviewMarks = [];
+    for (let i = 1; i < history.length; i++) {
+        let sign = (i - 1) % 2 === 0 ? 1 : -1;
+        let before = Math.max(-1000, Math.min(1000, reviewScores[i - 1] * sign));
+        let after = Math.max(-1000, Math.min(1000, reviewScores[i] * sign));
+        let loss = before - after;
+        if (loss >= 300) reviewMarks.push("??");
+        else if (loss >= 150) reviewMarks.push("?");
+        else if (loss >= 70) reviewMarks.push("?!");
+        else reviewMarks.push("");
+    }
+    renderMoveList();
+}
+
+document.getElementById("review-btn").addEventListener("click", () => {
+    if (winner === 0 || reviewing) return;
+    reviewing = true;
+    reviewScores = [];
+    reviewIndex = 0;
+    reviewNext();
+});
+
 let moveSound = new Audio("sounds/move.mp3");
 let captureSound = new Audio("sounds/capture.mp3");
 let checkSound = new Audio("sounds/check.mp3");
@@ -365,6 +451,7 @@ function startGame() {
     turn = 1;
     moves = 0;
     moveLog = [];
+    reviewMarks = [];
     pKingCastle = true;
     pRCastle = true;
     pLCastle = true;
@@ -1684,7 +1771,11 @@ function renderMoveList() {
             let cell = document.createElement("div");
             if (idx < moveLog.length) {
                 cell.className = "move-cell" + (moveIndex === idx + 1 ? " active" : "");
-                cell.textContent = moveLog[idx];
+                let mark = reviewMarks[idx] || "";
+                cell.textContent = moveLog[idx] + mark;
+                if (mark === "??") cell.style.color = "#fa412d";
+                else if (mark === "?") cell.style.color = "#ffa459";
+                else if (mark === "?!") cell.style.color = "#f7c631";
                 cell.addEventListener("click", () => {
                     moveIndex = idx + 1;
                     clicksToFalse();
